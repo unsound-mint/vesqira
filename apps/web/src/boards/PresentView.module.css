@@ -20,6 +20,7 @@
 
 .count {
   white-space: nowrap;
+  font-family: var(--font-data);
   color: var(--canvas-text-2);
   font-variant-numeric: tabular-nums;
 }

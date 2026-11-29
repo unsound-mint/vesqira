@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { errorMessage } from "../api/http";
 import { boundText, createGrant, hours, listGrants, relayMembers, revokeGrant } from "../api/runRequests";
 import type { Bound, Grant, GrantList, RelayLocal, RelayMember } from "../api/runRequests";
-import { Button, Checkbox, Input, Pill, Select, formatDay } from "../ui";
+import { Button, Checkbox, Input, Pill, Select, TextArea, formatDay } from "../ui";
 import s from "../account/Account.module.css";
 import r from "./RunRequests.module.css";
 
@@ -223,14 +223,8 @@ function GrantForm({ local, list, members, onCancel, onMade }: { local: RelayLoc
       </fieldset>
 
       <div className={r.grid}>
-        <label className={r.area}>
-          Input folders on the host, one per line (the base run&apos;s input must lie under one)
-          <textarea value={roots} onChange={(e) => setRoots(e.target.value)} spellCheck={false} placeholder="/scratch/lmc/cubes" />
-        </label>
-        <label className={r.area}>
-          Or single input files, one per line
-          <textarea value={files} onChange={(e) => setFiles(e.target.value)} spellCheck={false} />
-        </label>
+        <TextArea label="Input folders on the host, one per line (the base run's input must lie under one)" mono value={roots} onChange={(e) => setRoots(e.target.value)} spellCheck={false} placeholder="/scratch/lmc/cubes" />
+        <TextArea label="Or single input files, one per line" mono value={files} onChange={(e) => setFiles(e.target.value)} spellCheck={false} />
       </div>
       <p className={s.note}>Each path must be absolute and inside one of {host ? `${host.name}'s` : "the host's"} source roots.</p>
 
@@ -256,10 +250,7 @@ function GrantForm({ local, list, members, onCancel, onMade }: { local: RelayLoc
           <Input label="Expires after (days, up to 180)" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} />
         </div>
       </fieldset>
-      <label className={r.area}>
-        Note (for your own list)
-        <textarea value={note} maxLength={4000} onChange={(e) => setNote(e.target.value)} />
-      </label>
+      <TextArea label="Note (for your own list)" value={note} maxLength={4000} onChange={(e) => setNote(e.target.value)} />
       {error ? <p className={s.error} role="alert">{error}</p> : null}
       <div className={s.row}>
         <Button variant="primary" disabled={busy || !who || !label || !template} onClick={make}>{busy ? "Making…" : "Make standing approval"}</Button>

@@ -124,6 +124,7 @@
 .switch:disabled,
 .select:disabled,
 .input:disabled,
+.area:disabled,
 .range:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -143,12 +144,36 @@
 }
 
 .input:hover:not(:disabled),
+.area:hover:not(:disabled),
 .select:hover:not(:disabled) {
   border-color: var(--text-3);
 }
 
-.input::placeholder {
+.input::placeholder,
+.area::placeholder {
   color: var(--text-3);
+}
+
+/* text area: the input's edge, fill and hover with the padding and line height of a multi-line field; focus is the global ring */
+.area {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border: var(--bw) solid var(--field-line);
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  resize: vertical;
+}
+
+.mono {
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
 }
 
 /* custom chevron: a themed icon over the native select */

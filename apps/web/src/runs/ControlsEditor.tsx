@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Controls, ControlsDeclaration, Run } from "../api/runs";
 import { setRunControls } from "../api/runs";
-import { Button, Checkbox, Input, Select } from "../ui";
+import { Button, Checkbox, Input, Select, TextArea } from "../ui";
 import { CONSTRUCTION_LABEL, KERNEL_LABEL, NOISE_LABEL, WIDTH_UNITS } from "./controlsText";
 import { ControlsView } from "./ControlsView";
 import s from "./RunPage.module.css";
@@ -126,10 +126,7 @@ export function ControlsEditor({ run, onSaved }: { run: Run; onSaved: (r: Run) =
           <Select label="Construction" value={d.constrKind} onChange={(e) => set({ constrKind: e.target.value })}>
             {Object.entries(CONSTRUCTION_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </Select>
-          <label className={s.note}>
-            Parameters (name = value, one per line)
-            <textarea className={s.area} rows={3} value={d.params} onChange={(e) => set({ params: e.target.value })} spellCheck={false} placeholder={"n_shifts = 1000\nseed = 5"} />
-          </label>
+          <TextArea label="Parameters (name = value, one per line)" mono rows={3} value={d.params} onChange={(e) => set({ params: e.target.value })} spellCheck={false} placeholder={"n_shifts = 1000\nseed = 5"} />
           <Input label={d.constrKind === "other" ? "Describe the construction" : "Note (optional)"} value={d.constrNote} onChange={(e) => set({ constrNote: e.target.value })} maxLength={300} />
         </div>
       ) : null}

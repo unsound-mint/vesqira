@@ -108,6 +108,16 @@ Vesqira gives tools, not one group's pipeline. VGT.jl, ROHSA and ROHSA-LMC becom
 - [x] Fixed: the survey background never started with the real library (an array `backgroundColor`); a failed start now says so.
 - [ ] Not built: a check against the live survey servers, a second person's design review.
 
+## Visual language follow-ups (ADR 0075)
+
+The refresh merged in #196 and the pull requests after it: palette, quiet buttons, field edges, and the board, viewer, reviewer, start and reports screens recomposed to the composition rules. Open:
+
+- [ ] A shared search picker (type to filter, then choose) for the report footer's Figure and Run inserts; `reports/InsertMenu` is a picker, not a menu, so it did not move onto `ui/ActionMenu`.
+- [ ] Reviewer page: a reply to an owner comment written before the reviewer's first comment has no name field of its own; it asks the reviewer to start a comment first.
+- [ ] Remaining boxes inside panels (composition rule 2): the reviewer page's tinted `.noteBox` callouts, the overlay add/edit form in `viewer/OverlayPanel`, and the job panel frame on a board.
+- [ ] `ui/Basis` `leadClause` still cuts helper text with an ellipsis on screens other than the orientation inspector.
+- [ ] The notification bell's accent count bubble is the one count left tinted; decide whether it becomes plain text beside the bell.
+
 ## Stage S — Scene, cross-tracer comparison and the researcher's loop (owner direction, 2026-11-11)
 
 The owner asked for the most convenient app for this kind of work, beyond the interview list. Items come from the owner's own research (VGT and ROHSA on LMC H I and CO, Slurm over a VPN, weekly reports) and from common radio-astronomy practice (contours, vectors, channel maps, PV diagrams, relative-orientation statistics). Design: ADR 0042. New screens do not wait for an approved mock during this push; the owner reviews afterwards.

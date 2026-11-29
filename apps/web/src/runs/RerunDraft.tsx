@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Checkbox, Input, PathField, Pill, Select } from "../ui";
+import { Button, Checkbox, Input, PathField, Pill, Select, TextArea } from "../ui";
 import { createJob, hostText, listJobTemplates, readSetting } from "../api/jobs";
 import type { Job, JobTemplate } from "../api/jobs";
 import type { Host } from "../api/hosts";
@@ -271,8 +271,7 @@ function Form({ run, rerun, template: t, hosts, onPrepared }: { run: Run; rerun:
       <Checkbox label={pinLabel(t)} checked={pin} onChange={(e) => setPin(e.target.checked)} />
       <p className={s.note}>{PIN_RERUN_NOTE}</p>
 
-      <label className={s.label} htmlFor="rerun-why">Why (kept with the job)</label>
-      <textarea id="rerun-why" className={s.area} rows={2} maxLength={MAX_NOTE} value={why} onChange={(e) => setWhy(e.target.value)} />
+      <TextArea id="rerun-why" label="Why (kept with the job)" rows={2} maxLength={MAX_NOTE} value={why} onChange={(e) => setWhy(e.target.value)} />
       <span className={s.count}>{why.length} / {MAX_NOTE}</span>
 
       <fieldset className={s.fields}>

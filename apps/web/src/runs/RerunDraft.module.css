@@ -116,27 +116,10 @@
   font-size: var(--text-xs);
 }
 
-.label {
-  color: var(--text-2);
-  font-size: var(--text-xs);
-}
-
-.area {
-  width: 100%;
-  min-width: 0;
-  padding: var(--sp-2);
-  box-sizing: border-box;
-  border: var(--bw) solid var(--field-line);
-  border-radius: var(--r-md);
-  background: var(--bg-1);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-sm);
-}
-
 .count {
   justify-self: end;
   color: var(--text-2);
+  font-family: var(--font-data);
   font-size: var(--text-xs);
 }
 

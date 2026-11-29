@@ -108,8 +108,11 @@
   opacity: 1;
 }
 
+/* the number is a plain mono count; accent appears only while the thread is open or hovered */
 .count {
-  color: var(--accent);
+  color: var(--text-2);
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
 }
 
 .add:hover,

@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Check, ChevronDown, Menu, MessageSquare, Moon, Sun, X } from "lucide-react";
-import { Button, IconButton } from "../ui";
+import { Button, IconButton, TextArea } from "../ui";
 import { Icon } from "../ui/Icon";
 import { Document, type DocBlock } from "../reports/Document";
 import { plainText, type RenderEnv } from "../reports/markdown";
@@ -446,21 +446,17 @@ function Composer({ label, action, compact, onSend }: { label: string; action: s
       setBusy(false);
     }
   }
-  const area = (
-    <textarea
-      className={s.area}
-      rows={compact ? 2 : 3}
-      maxLength={4000}
-      value={body}
-      placeholder={compact ? "Reply…" : undefined}
-      aria-label={compact ? label : undefined}
-      onChange={(e) => setBody(e.target.value)}
-      onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) void submit(); }}
-    />
-  );
+  const common = {
+    rows: compact ? 2 : 3,
+    maxLength: 4000,
+    value: body,
+    placeholder: compact ? "Reply…" : undefined,
+    onChange: (e: ChangeEvent<HTMLTextAreaElement>) => setBody(e.target.value),
+    onKeyDown: (e: ReactKeyboardEvent<HTMLTextAreaElement>) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) void submit(); },
+  };
   return (
     <form className={s.composer} onSubmit={submit}>
-      {compact ? area : <label className={s.composeLabel}>{label}{area}</label>}
+      {compact ? <TextArea aria-label={label} {...common} /> : <TextArea label={label} {...common} />}
       {err ? <p role="alert" className={s.err}>{err}</p> : null}
       {body.trim() || !compact ? <div className={s.actions}><Button type="submit" variant="primary" disabled={!body.trim() || busy}>{action}</Button></div> : null}
     </form>

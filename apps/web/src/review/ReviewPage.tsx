@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
-import { AccessBadge, Button, ErrorReference, Input, Pill, formatWhen } from "../ui";
+import { AccessBadge, Button, ErrorReference, Input, Pill, TextArea, formatWhen } from "../ui";
 import { ApiError } from "../api/http";
 import { tierLine } from "../api/tier";
 import { RunLine } from "../boards/RunLine";
@@ -161,10 +161,7 @@ export function ReviewPage({ token }: { token: string }) {
           <CarriedThreads comments={(delta?.carried ?? []).filter((c) => c.figureRevision === it.revision)} title={it.title} />
           <section aria-label={`Comments on ${it.title}`} className={s.comments}>
             <Threads comments={byFigure(it.revision)} onReply={reply} isNew={(c) => c.fromOwner && since > 0 && new Date(c.createdAt).getTime() > since} />
-            <label className={s.label}>
-              Comment
-              <textarea className={s.area} rows={3} maxLength={4000} value={drafts[it.revision] ?? ""} onChange={(e) => setDrafts({ ...drafts, [it.revision]: e.target.value })} />
-            </label>
+            <TextArea label="Comment" rows={3} maxLength={4000} value={drafts[it.revision] ?? ""} onChange={(e) => setDrafts({ ...drafts, [it.revision]: e.target.value })} />
             {(drafts[it.revision] ?? "").trim() ? <Identity name={author} asking={asking} onName={setAuthor} onChange={() => setAsking(true)} verb="Posting" /> : null}
             <div className={s.row}>
               <Button onClick={() => setMarking(marking === it.revision ? null : it.revision)}>{marking === it.revision ? "Done marking" : "Mark a place on the picture"}</Button>
@@ -184,10 +181,7 @@ export function ReviewPage({ token }: { token: string }) {
             <label key={v} className={s.note}><input type="radio" name="outcome" checked={verdict === v} onChange={() => { setVerdict(v); setVerdictTouched(true); }} /> {OUTCOME_TEXT[v]}</label>
           ))}
         </div>
-        <label className={s.label}>
-          Note (optional)
-          <textarea className={s.area} rows={2} maxLength={1000} value={verdictNote} onChange={(e) => { setVerdictNote(e.target.value); setVerdictTouched(true); }} />
-        </label>
+        <TextArea label="Note (optional)" rows={2} maxLength={1000} value={verdictNote} onChange={(e) => { setVerdictNote(e.target.value); setVerdictTouched(true); }} />
         {verdictTouched ? <Identity name={author} asking={asking} onName={setAuthor} onChange={() => setAsking(true)} verb="Sending" /> : null}
         <div className={s.row}><Button onClick={sendOutcome}>Send outcome</Button></div>
       </section>
