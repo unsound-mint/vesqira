@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "../fixtures";
+import { expect, openShareForm, test } from "../fixtures";
 import type { Page } from "@playwright/test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,6 +56,7 @@ async function showBoards(page: Page) {
 async function publishRound(page: Page, label: string): Promise<string> {
   await showBoards(page);
   await page.getByLabel("Board", { exact: true }).selectOption({ label: BOARD });
+  await openShareForm(page);
   await page.getByLabel("Label", { exact: true }).fill(label);
   await page.getByRole("button", { name: "Freeze and create link" }).click();
   const box = page.getByLabel("Review link");
@@ -101,6 +102,7 @@ test("round 2 tells the reviewer what changed and carries round 1's comment", as
     // the author sees, before publishing, which round this will be and what it will say
     await showBoards(page);
     await page.getByLabel("Board", { exact: true }).selectOption({ label: BOARD });
+    await openShareForm(page);
     await page.getByRole("button", { name: "Check what will be shared" }).click();
     const pre = page.getByRole("region", { name: "What the reviewer will see" });
     await expect(pre).toContainText("This will be round 2");

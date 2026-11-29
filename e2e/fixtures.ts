@@ -93,3 +93,10 @@ export const test = base.extend<{ freshInstance: void }, { instance: Instance }>
   ],
 });
 export { expect };
+
+/** Opens the board's "Share for review" form from the header's Share button; the form is not on the page until then. Safe to call when it is already open. */
+export async function openShareForm(page: import("@playwright/test").Page): Promise<void> {
+  const share = page.getByRole("button", { name: "Share for review" });
+  if ((await share.getAttribute("aria-expanded")) !== "true") await share.click();
+  await expect(page.getByRole("region", { name: "Share for review" })).toBeVisible();
+}

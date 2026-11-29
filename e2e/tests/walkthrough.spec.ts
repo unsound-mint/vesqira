@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "../fixtures";
+import { expect, openShareForm, test } from "../fixtures";
 import type { Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
@@ -276,6 +276,7 @@ test("register, read, region, orientation, compare, figure, share, review", asyn
   await expect(page.getByText(/SHA-256 of its bytes was recorded|sampled fingerprint of it|bytes were not hashed/)).toBeVisible();
   await page.getByLabel("Note for the reviewer").fill("Check the unit of the colour bar.");
   await page.getByLabel("Note for the reviewer").blur();
+  await openShareForm(page);
   await page.getByLabel("Label", { exact: true }).fill("Group meeting draft");
   await page.getByLabel("What should the reviewer look at?").fill("Is the colour stretch hiding the edge?");
   await page.getByRole("button", { name: "Check what will be shared" }).click();
@@ -327,7 +328,9 @@ test("register, read, region, orientation, compare, figure, share, review", asyn
   await page.screenshot({ path: process.env.VESQIRA_SHOTS ? `${process.env.VESQIRA_SHOTS}/present.png` : undefined });
   await page.keyboard.press("Escape");
   await expect(stage).toBeHidden();
-  const href = await page.getByRole("link", { name: "Download PNG" }).first().getAttribute("href");
+  await page.getByRole("button", { name: "Export", exact: true }).first().click(); // the figure's files are one menu: PNG, and SVG when there is one
+  const href = await page.getByRole("menuitem", { name: "Export PNG" }).getAttribute("href");
+  await page.keyboard.press("Escape");
   const png = await page.request.get(href!);
   expect(png.status()).toBe(200);
   expect(png.headers()["content-disposition"]).toContain("attachment");
@@ -417,6 +420,7 @@ test("a VGT run is imported with its parameters, linked to its outputs and carri
   await expect(insp.getByText("Added to the board.")).toBeVisible();
   await page.getByRole("button", { name: "Boards", exact: true }).click();
   await page.getByLabel("Board", { exact: true }).selectOption({ label: "Run board" });
+  await openShareForm(page);
   await page.getByRole("button", { name: "Freeze and create link" }).click();
   const link = await page.getByLabel("Review link").inputValue();
   const ctx = await browser.newContext();

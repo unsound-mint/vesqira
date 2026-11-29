@@ -43,6 +43,7 @@
   line-height: var(--lh-lg);
   font-weight: var(--w-medium);
   letter-spacing: -0.01em;
+  translate: calc(-1 * var(--sp-2)) 0; /* the title's text sits on the page's left edge, like the facts, the hint and the figures; only its hover fill reaches into the gutter */
 }
 
 .sizer {
@@ -101,7 +102,6 @@
   flex-wrap: wrap;
   gap: 0 var(--sp-4);
   margin: 0;
-  padding: 0 var(--sp-2);
   color: var(--text-3);
   font-size: var(--text-xs);
   line-height: var(--lh-xs);
@@ -133,23 +133,21 @@
   margin-left: auto;
 }
 
+/* a figure is a thumbnail beside its words, with no card around them (design-system.md, rule 2); the thumbnail's left edge is the page's.
+   The small padding is room for focus rings, which the scrolling box would otherwise clip. */
 .card {
   display: grid;
-  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 180px) minmax(0, 1fr);
   gap: var(--sp-4);
   min-height: 0;
-  padding: var(--sp-3);
+  padding: var(--sp-1) var(--sp-1) var(--sp-1) 0;
   overflow: auto; /* a panel on the grid has a fixed height: its content scrolls inside it rather than overflowing the next panel */
-  border: var(--bw) solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--bg-1);
 }
 
 /* a panel with no picture yet (a draft or a running job) is a short row, not a card with an empty picture box */
 .cardJob {
   grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
   gap: var(--sp-3);
-  padding: var(--sp-2) var(--sp-3);
 }
 
 /* a panel resized narrower than its two columns need: picture over text */
@@ -164,6 +162,7 @@
 .img {
   display: block;
   width: 100%;
+  max-width: 180px;
   height: auto;
   border-radius: var(--r-md);
   background: var(--canvas);
@@ -235,13 +234,12 @@
   font-size: var(--text-sm);
 }
 
+/* the share form and the list of links: separated from the figures by one hairline, not boxed (design-system.md, rule 2) */
 .share {
   display: grid;
   gap: var(--sp-3);
-  padding: var(--sp-4);
-  border: var(--bw) solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--bg-1);
+  padding-top: var(--sp-4);
+  border-top: var(--bw) solid var(--line);
 }
 
 .h {
@@ -287,12 +285,6 @@
 .comments {
   padding-left: var(--sp-3);
   color: var(--text-2);
-}
-
-@media (width <= 800px) {
-  .card {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .link2 {

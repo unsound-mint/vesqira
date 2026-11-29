@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
-import { Archive, ArchiveRestore, ArrowDown, ArrowUp, ChevronDown, Download, HardDriveDownload, LayoutGrid, MoreHorizontal, Plus, Printer, RotateCcw, Share2, Trash2 } from "lucide-react";
-import { AccessBadge, Button, Checkbox, Icon, IconButton, IconLink, Input, Select, formatWhen } from "../ui";
+import { Archive, ArchiveRestore, ArrowDown, ArrowUp, ChevronDown, HardDriveDownload, LayoutGrid, MoreHorizontal, Plus, Printer, RotateCcw, Share2, Trash2 } from "lucide-react";
+import { AccessBadge, Button, Checkbox, Icon, IconButton, Input, Select, formatWhen } from "../ui";
 import type { ActionMenuEntry } from "../ui/ActionMenu";
 import { addToBoard, createBoard, figurePreviewUrl, getBoard, listBoards, listSnapshots, publish, revokeSnapshot, snapshotComments, ownerReply, preflight, OUTCOME_TEXT } from "../api/boards";
 import { boardStack, moveItem, removeItem, resolveComment, setNote } from "../undo/boardCommands";
@@ -27,7 +27,6 @@ import { listRuns } from "../api/runs";
 import type { Run } from "../api/runs";
 import { SweepGrid } from "../sweeps/SweepGrid";
 import { defaultOutput, JobFrame, JobLines, jobIsActive, LiveResult } from "./JobPanel";
-import { EM } from "../catalog/format";
 import { useEntryActions } from "../catalog/EntryActions";
 import type { EntryChange } from "../catalog/EntryActions";
 import { BoardOfflineSheet } from "../catalog/OfflineAction";
@@ -81,7 +80,9 @@ export function BoardsView({ onCompare, newer }: { onCompare?: (datasetIdA: numb
   const [offline, setOffline] = useState(false); // the "Prepare for offline" sheet is open
   const [tools, setTools] = useState<GridTools | null>(null); // the grid's layout commands, for the menu
   const [snapsLoaded, setSnapsLoaded] = useState(false); // "Not shared yet" is only said once the list has been read
+  const [sharing, setSharing] = useState(false); // the "Share for review" form is open; the header's Share button opens it
   const shareRef = useRef<HTMLElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null); // to find the Share button again: ui/Button takes no ref
   const [ticked, setTicked] = useState<number[]>([]); // item positions ticked for "what differs", oldest first; at most two
   const now = Date.now(); // elapsed times are as of the last render; the 30 s poll refreshes them
   const [seenAt, setSeenAt] = useState<Record<number, number>>({}); // when each snapshot was last opened, before this visit
@@ -137,6 +138,7 @@ export function BoardsView({ onCompare, newer }: { onCompare?: (datasetIdA: numb
     setLink(null);
     setTicked([]);
     setOffline(false);
+    setSharing(false);
     setSnapsLoaded(false);
     if (boardId !== null) listSnapshots(boardId).then((l) => { setSnaps(l); setSnapsLoaded(true); }).catch(() => setSnaps([]));
     else setSnaps([]);
@@ -199,13 +201,22 @@ export function BoardsView({ onCompare, newer }: { onCompare?: (datasetIdA: numb
     if (!name.trim()) return;
     void createBoard(name.trim()).then((b) => { setName(""); setCreating(false); return reload(b.id); }).catch((x: Error) => setErr(x.message));
   };
-  // The one loud action is sharing; the form it opens is the "Share for review" section below the panels.
-  const toShare = () => {
+  // The one loud action is sharing. Its form is the "Share for review" section below the panels and exists only while it is open:
+  // opening scrolls to it and moves focus into it, closing (the button again, Close, or Escape) puts focus back on the button.
+  useEffect(() => {
+    if (!sharing) return;
     const el = shareRef.current;
     if (!el) return;
     const calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollIntoView?.({ behavior: calm ? "auto" : "smooth", block: "start" });
     el.querySelector<HTMLElement>("input")?.focus({ preventScroll: true });
+  }, [sharing]);
+  const closeShare = () => {
+    setSharing(false);
+    setPre(null);
+    setRefusal(null);
+    setLink(null); // shown once: it is not kept for a later opening
+    toolbarRef.current?.querySelector<HTMLElement>("[aria-controls=board-share]")?.focus();
   };
   const menu: ActionMenuEntry[] = [
     { id: "new", label: "New board…", icon: Plus, onAction: () => setCreating(true) },
@@ -237,7 +248,7 @@ export function BoardsView({ onCompare, newer }: { onCompare?: (datasetIdA: numb
       {/* the page's section heading, so the panel titles (h3) are not orphaned when the explorer and its h2 are hidden at phone width */}
       <h2 className={s.sr}>Boards</h2>
       <div className={s.head}>
-      <div className={s.toolbar}>
+      <div ref={toolbarRef} className={s.toolbar}>
         {/* the board's name is the title and the picker: a real select over a sizer that is as wide as the chosen name */}
         <div className={s.picker}>
           <span className={s.sizer} aria-hidden="true">{pickerText}</span>
@@ -254,7 +265,8 @@ export function BoardsView({ onCompare, newer }: { onCompare?: (datasetIdA: numb
             <span className={s.sep} aria-hidden="true" />
             <Button onClick={() => setPresenting(true)}>Present</Button>
             <PushButton kind="board" id={board.id} />
-            <Button variant="primary" icon={Share2} onClick={toShare}>Share for review</Button>
+            {/* the form's own submit is the loud one while it is open, so the surface never has two */}
+            <Button variant={sharing ? "default" : "primary"} icon={Share2} aria-expanded={sharing} aria-controls="board-share" onClick={() => (sharing ? closeShare() : setSharing(true))}>Share for review</Button>
           </>
         ) : null}
         <Suspense fallback={<IconButton icon={MoreHorizontal} label="More board actions" disabled />}>
@@ -340,13 +352,12 @@ export function BoardsView({ onCompare, newer }: { onCompare?: (datasetIdA: numb
                 <textarea key={`${it.position}:${it.note}`} className={s.area} rows={2} defaultValue={it.note} maxLength={2000} onBlur={(e) => { if (e.target.value !== it.note) void run(() => setNote(board.id, board, it.position, e.target.value)); }} />
               </label>
               {f ? <Checkbox label="Compare" aria-label={`Compare ${f.title}`} checked={ticked.includes(it.position)} onChange={(e) => tick(it.position, e.target.checked)} /> : null}
-              {/* icon buttons, each named and with a tooltip; whatever "Draw again" or "Export SVG" opens takes its own line at the end of the row */}
+              {/* icon buttons, each named and with a tooltip, and one Export menu (PNG, SVG); whatever "Draw again" or "Export SVG" opens takes its own line at the end of the row */}
               <div className={s.acts}>
                 {/* once the board has a grid layout the order is what the grid says; the handle moves a panel, "Back to reading order" returns here */}
                 {board.items.some((x) => x.layout) ? null : <><IconButton icon={ArrowUp} label="Move up" disabled={i === 0} onClick={() => run(() => moveItem(board.id, board, it.position, -1))} />
                 <IconButton icon={ArrowDown} label="Move down" disabled={i === board.items.length - 1} onClick={() => run(() => moveItem(board.id, board, it.position, 1))} />
                 <span className={s.sep} aria-hidden="true" /></>}
-                {f ? <IconLink icon={Download} label="Download PNG" href={`/api/figures/${f.id}/download`} download /> : null}
                 {f ? <FigureRedraw compact figure={f} addTo={(figureId) => run(() => addToBoard(board.id, figureId))} /> : null}
                 {f ? <ShareFigureButton iconOnly title={f.title} label="Share this figure" getFigure={async () => f} onClosed={() => setSharesKey((k) => k + 1)} /> : null}
                 {f ? <PushButton kind="figure" id={f.id} /> : null}
@@ -356,8 +367,8 @@ export function BoardsView({ onCompare, newer }: { onCompare?: (datasetIdA: numb
           </div>
           );
         }} /> : null}
-      {board && board.items.length > 0 ? (
-        <section ref={shareRef} className={s.share} aria-label="Share for review">
+      {board && board.items.length > 0 && sharing ? (
+        <section ref={shareRef} id="board-share" className={s.share} aria-label="Share for review" onKeyDown={(e) => { if (e.key === "Escape" && !e.defaultPrevented) { e.stopPropagation(); closeShare(); } }}>
           <h3 className={s.h}>Share for review</h3>
           <p className={s.note}>Sharing freezes the board as it is now. A reviewer sees the frozen pictures, captions, notes and provenance, and can comment. They never receive the data, file paths or any credential.</p>
           <div className={s.shareForm}>
@@ -419,8 +430,14 @@ export function BoardsView({ onCompare, newer }: { onCompare?: (datasetIdA: numb
               <Button onClick={() => void navigator.clipboard?.writeText(link)}>Copy link</Button>
             </div>
           ) : null}
-          <h4 className={s.h}>Shared snapshots</h4>
-          {snaps.length === 0 ? <p className={s.note}>{EM} Nothing shared yet.</p> : null}
+          <div className={s.row}>
+            <Button variant="ghost" onClick={closeShare}>Close</Button>
+          </div>
+        </section>
+      ) : null}
+      {board && snaps.length > 0 ? (
+        <section className={s.share} aria-label="Shared snapshots">
+          <h3 className={s.h}>Shared snapshots</h3>
           <ul className={s.snaps}>
             {snaps.map((sn) => (
               <li key={sn.id}>

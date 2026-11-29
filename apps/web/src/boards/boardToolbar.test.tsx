@@ -124,8 +124,50 @@ describe("the board header", () => {
     for (const name of ["Move up", "Move down", "Share this figure", "Remove from board"]) {
       for (const b of screen.getAllByRole("button", { name })) expect(b).toHaveAttribute("title", name);
     }
-    const downloads = screen.getAllByRole("link", { name: "Download PNG" });
-    expect(downloads[0]).toHaveAttribute("href", "/api/figures/1/download");
-    expect(screen.queryByRole("button", { name: "Download PNG" })).toBeNull();
+    // the files are one Export menu, not a PNG icon and an SVG icon that look alike
+    expect(screen.queryByRole("link", { name: "Download PNG" })).toBeNull();
+    await waitFor(() => expect(screen.getAllByRole("button", { name: "Export" })[0]).toBeEnabled()); // the menu loads on demand
+    await userEvent.click(screen.getAllByRole("button", { name: "Export" })[0]!);
+    expect(await screen.findByRole("menuitem", { name: "Export PNG" })).toHaveAttribute("href", "/api/figures/1/download");
+  });
+});
+
+describe("the share form", () => {
+  it("is not on the page until the header's Share button opens it, and that button is then no longer the loud one", async () => {
+    const user = userEvent.setup();
+    render(<BoardsView />);
+    await screen.findByText("Figure 1");
+    const share = screen.getByRole("button", { name: "Share for review" });
+    expect(screen.queryByLabelText("Label", { exact: true })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Freeze and create link" })).toBeNull();
+    expect(share).toHaveAttribute("aria-expanded", "false");
+    await user.click(share);
+    const label = await screen.findByLabelText("Label", { exact: true });
+    await waitFor(() => expect(label).toHaveFocus());
+    expect(share).toHaveAttribute("aria-expanded", "true");
+    expect(share.className).not.toMatch(/primary/);
+    expect(screen.getByRole("button", { name: "Freeze and create link" }).className).toMatch(/primary/);
+    expect(screen.getAllByRole("button").filter((b) => /primary/.test(b.className))).toHaveLength(1);
+  });
+
+  it("closes with Escape, Close or the Share button, and focus goes back to the Share button each time", async () => {
+    const user = userEvent.setup();
+    render(<BoardsView />);
+    await screen.findByText("Figure 1");
+    const share = screen.getByRole("button", { name: "Share for review" });
+    await user.click(share);
+    await user.type(await screen.findByLabelText("Label", { exact: true }), "Draft");
+    await user.keyboard("{Escape}");
+    expect(screen.queryByLabelText("Label", { exact: true })).toBeNull();
+    expect(share).toHaveFocus();
+    await user.click(share);
+    await user.click(await screen.findByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("button", { name: "Freeze and create link" })).toBeNull();
+    expect(share).toHaveFocus();
+    await user.click(share);
+    await screen.findByLabelText("Label", { exact: true });
+    await user.click(share);
+    expect(screen.queryByLabelText("Label", { exact: true })).toBeNull();
+    expect(share).toHaveFocus();
   });
 });

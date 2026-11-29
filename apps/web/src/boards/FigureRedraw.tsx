@@ -5,6 +5,7 @@ import { getRedrawCheck } from "../api/boards";
 import type { Figure, RedrawCheck } from "../api/boards";
 import { downloadName, redrawFigure, samePixels, savedPicture } from "../viewer/redraw";
 import type { Redrawn } from "../viewer/redraw";
+import { FigureExport } from "./FigureExport";
 import s from "./FigureRedraw.module.css";
 
 /** Triggers a browser download of a blob. */
@@ -39,7 +40,7 @@ export function FigureRedraw({ figure, onSaved, addTo, only, compact }: {
   addTo?: (figureId: number) => Promise<void>;
   /** "svg": only the export, for a figure that was just saved (drawing it again would show nothing new). */
   only?: "svg";
-  /** For a row of figure actions: the triggers are icon buttons with the same names, laid out in the caller's wrapping row, and what they open takes a whole line of it. */
+  /** For a row of figure actions: "Draw again" is an icon button and the exports are one "Export" menu (PNG, and SVG when there is one), laid out in the caller's wrapping row; what they open takes a whole line of it. */
   compact?: boolean;
 }) {
   const schema = (figure.scene as { schema?: string } | undefined)?.schema;
@@ -127,7 +128,8 @@ export function FigureRedraw({ figure, onSaved, addTo, only, compact }: {
   }
 
   if (!drawable) {
-    return <p className={compact ? `${s.note} ${s.full}` : s.note}>This figure keeps no description of how it was drawn, so it is shown as the PNG that was saved. It cannot be drawn again or exported as SVG.</p>;
+    const why = <p className={compact ? `${s.note} ${s.full}` : s.note}>This figure keeps no description of how it was drawn, so it is shown as the PNG that was saved. It cannot be drawn again or exported as SVG.</p>;
+    return compact ? <div className={s.inline}><FigureExport figureId={figure.id} />{why}</div> : why;
   }
   const idle = busy === null;
   return (
@@ -136,11 +138,9 @@ export function FigureRedraw({ figure, onSaved, addTo, only, compact }: {
         {only === "svg" ? null : compact
           ? <IconButton icon={RefreshCw} label="Draw again" disabled={!idle} aria-busy={busy === "checking" || busy === "drawing"} onClick={() => void start("draw")} />
           : <Button icon={RefreshCw} disabled={!idle} onClick={() => void start("draw")}>{busy === "checking" || busy === "drawing" ? "Working…" : "Draw again"}</Button>}
-        {schema === "scene/1"
-          ? compact
-            ? <IconButton icon={FileImage} label="Export SVG" disabled={!idle} onClick={() => void start("svg")} />
-            : <Button icon={FileImage} disabled={!idle} onClick={() => void start("svg")}>Export SVG</Button>
-          : null}
+        {compact
+          ? <FigureExport figureId={figure.id} svgDisabled={!idle} {...(schema === "scene/1" ? { onSvg: () => void start("svg") } : {})} />
+          : schema === "scene/1" ? <Button icon={FileImage} disabled={!idle} onClick={() => void start("svg")}>Export SVG</Button> : null}
       </div>
       {check ? (
         <div className={s.box} role="region" aria-label="What changed since this figure was drawn">
