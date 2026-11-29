@@ -312,3 +312,10 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* on a phone the toolbar wraps after undo and redo; a divider would then end the first row */
+@media (width <= 560px) {
+  .toolbar > .sep {
+    display: none;
+  }
+}

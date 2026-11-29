@@ -254,6 +254,7 @@
   padding: var(--sp-1) var(--sp-3);
   background: var(--bg-1);
   border-bottom: var(--bw) solid var(--line);
+  color: var(--text); /* the pane sits inside the dark canvas area, whose ink would otherwise make the name vanish on a light header */
 }
 
 .paneName {
@@ -275,13 +276,17 @@
 .paneBtn {
   height: var(--ctl-sm);
   padding: 0 var(--sp-2);
-  border: var(--bw) solid var(--line-strong);
+  border: var(--bw) solid transparent;
   border-radius: var(--r-md);
-  background: var(--bg-2);
+  background: var(--fill);
   color: var(--text-2);
   font: inherit;
   font-size: var(--text-xs);
   cursor: pointer;
+}
+
+.paneBtn:hover {
+  background: var(--fill-hover);
 }
 
 .paneBtn[aria-pressed="true"] {

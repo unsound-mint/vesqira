@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { FileImage, Redo2 } from "lucide-react";
+import { FileImage, RefreshCw } from "lucide-react";
 import { Button, IconButton } from "../ui";
 import { getRedrawCheck } from "../api/boards";
 import type { Figure, RedrawCheck } from "../api/boards";
@@ -134,8 +134,8 @@ export function FigureRedraw({ figure, onSaved, addTo, only, compact }: {
     <div className={compact ? s.inline : s.wrap}>
       <div className={compact ? s.inline : s.row}>
         {only === "svg" ? null : compact
-          ? <IconButton icon={Redo2} label="Draw again" disabled={!idle} aria-busy={busy === "checking" || busy === "drawing"} onClick={() => void start("draw")} />
-          : <Button icon={Redo2} disabled={!idle} onClick={() => void start("draw")}>{busy === "checking" || busy === "drawing" ? "Working…" : "Draw again"}</Button>}
+          ? <IconButton icon={RefreshCw} label="Draw again" disabled={!idle} aria-busy={busy === "checking" || busy === "drawing"} onClick={() => void start("draw")} />
+          : <Button icon={RefreshCw} disabled={!idle} onClick={() => void start("draw")}>{busy === "checking" || busy === "drawing" ? "Working…" : "Draw again"}</Button>}
         {schema === "scene/1"
           ? compact
             ? <IconButton icon={FileImage} label="Export SVG" disabled={!idle} onClick={() => void start("svg")} />
