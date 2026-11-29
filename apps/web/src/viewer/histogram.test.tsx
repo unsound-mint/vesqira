@@ -43,11 +43,11 @@ describe("histogram control", () => {
     render(<Histogram data={data} stats={stats} limits={[1, 9]} unit="K" onChange={onChange} />);
     expect(screen.getByRole("img", { name: /Histogram of 5 finite pixels.*display limits/ })).toBeInTheDocument();
     expect(screen.getByText(/2 pixels with no value are not counted/)).toBeInTheDocument();
-    const lo = screen.getByLabelText("Lower limit");
+    const lo = screen.getByLabelText("Lower limit (K)");
     await userEvent.clear(lo);
     await userEvent.type(lo, "2{Enter}");
     expect(onChange).toHaveBeenLastCalledWith(2, 9);
-    const hi = screen.getByLabelText("Upper limit");
+    const hi = screen.getByLabelText("Upper limit (K)");
     await userEvent.clear(hi);
     await userEvent.type(hi, "1{Enter}");                     // below the lower limit: ignored
     expect(onChange).not.toHaveBeenCalledWith(2, 1);

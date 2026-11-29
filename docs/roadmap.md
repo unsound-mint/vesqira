@@ -114,12 +114,12 @@ The refresh merged in #196 and the pull requests after it: palette, quiet button
 
 - [ ] A shared search picker (type to filter, then choose) for the report footer's Figure and Run inserts; `reports/InsertMenu` is a picker, not a menu, so it did not move onto `ui/ActionMenu`.
 - [ ] Reviewer page: a reply to an owner comment written before the reviewer's first comment has no name field of its own; it asks the reviewer to start a comment first.
-- [ ] Remaining boxes inside panels (composition rule 2): the reviewer page's tinted `.noteBox` callouts, the overlay add/edit form in `viewer/OverlayPanel`, and the job panel frame on a board.
-- [ ] `ui/Basis` `leadClause` still cuts helper text with an ellipsis on screens other than the orientation inspector.
+- [ ] Remaining boxes inside panels (composition rule 2): the reviewer page's tinted `.noteBox` callouts and the job panel frame on a board. The overlay add/edit form in `viewer/OverlayPanel` is now a hairline and space, not a box.
+- [x] Basis notes now lead with the first whole sentence (or, for a long one, its first clause up to a semicolon), never an ellipsis, with the full text behind the disclosure; `leadClause` became `leadSentence` and the overlay rows use `BasisNote`.
 - [ ] The notification bell's accent count bubble is the one count left tinted; decide whether it becomes plain text beside the bell.
-- [ ] Compare: nothing says which map the channel slider drives when the two maps sit on different channels, and "Inspector shows this map" looks like the "Show in inspector" button beside it.
-- [ ] Inspector: Display and the orientation declaration still put labels over fields while Coordinates uses a label column (composition rule 4).
-- [ ] "Also show as" says the native rows stay as the file gives them, while a native m/s axis is shown in km/s (same quantity, display prefix); say that, so the note does not read as contradicting the row.
+- [ ] Compare: the channel slider is now named after the map it sets ("Channel of hi_cube.fits"); still open, in `shell/Shell.tsx` `PaneHeader`: "Inspector shows this map" looks like the "Show in inspector" button beside it (make it plain text or a selected toggle), and the "Scalar" kind chip should be plain text.
+- [x] Inspector: Display and the orientation declaration selects now use the same label column as Coordinates; the histogram and colour bar stay full width and the two limits are a pair under one "Limits" label.
+- [x] "Also show as" now says the native rows keep the file's unit and frame, except m/s is written as km/s (or Hz as MHz), in quiet 12/16 help.
 - [ ] Reviewer page: decide whether Frozen and Valid until stay chips or become plain text in the meta line, which the reading scale asks for.
 - [ ] Phone width: the 56px rail stays, and the two compare maps get about 235px each.
 

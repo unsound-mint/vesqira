@@ -124,21 +124,18 @@ export function InterpretationPanel({ v, dataset, datasets, runs, hostName, decl
 
   return (
     <div className={s.wrap}>
-      <Select label="Treat this map as" value={kind} onChange={(e) => setKind(e.target.value as "scalar" | "axial")}>
+      <Select inline label="Treat this map as" value={kind} onChange={(e) => setKind(e.target.value as "scalar" | "axial")}>
         <option value="scalar">Scalar values</option>
         <option value="axial">Axial orientation (angles)</option>
       </Select>
       {kind === "axial" ? (
         <>
-          <Select label="Angle unit (required)" value={unit} onChange={(e) => setUnit(e.target.value as "" | "deg" | "rad")}>
+          <Select inline label="Angle unit (required)" value={unit} description={st && st.min !== null && st.max !== null ? `Values run from ${Number(st.min.toPrecision(6))} to ${Number(st.max.toPrecision(6))}; only a hint, Vesqira never infers the unit.` : undefined} onChange={(e) => setUnit(e.target.value as "" | "deg" | "rad")}>
             <option value="">Choose…</option>
             <option value="deg">Degrees</option>
             <option value="rad">Radians</option>
           </Select>
-          {st && st.min !== null && st.max !== null ? (
-            <p className={s.help}>{`Values run from ${Number(st.min.toPrecision(6))} to ${Number(st.max.toPrecision(6))}; only a hint, Vesqira never infers the unit.`}</p>
-          ) : null}
-          <Select label="Reliability map (optional)" value={rel} onChange={(e) => setRel(e.target.value)}>
+          <Select inline label="Reliability map (optional)" description="Only single-plane maps of this map’s size are listed." value={rel} onChange={(e) => setRel(e.target.value)}>
             <option value="">None</option>
             {choices.some((c) => c.thisRun) ? (
               <>
@@ -160,18 +157,15 @@ export function InterpretationPanel({ v, dataset, datasets, runs, hostName, decl
               <Button type="button" onClick={() => setRel(String(suggestion.id))}>Use it</Button>
             </p>
           ) : null}
-          <p className={s.help}>Only single-plane maps of this map’s size are listed.</p>
-          <Select label="Angle frame" value={frame} onChange={(e) => setFrame(e.target.value as "" | AngleFrame)}>
+          <Select inline label="Angle frame" description={frame ? FRAME_LEAD[frame] : "The frame is unresolved; Vesqira does not assume one."} value={frame} onChange={(e) => setFrame(e.target.value as "" | AngleFrame)}>
             <option value="">Not declared</option>
             <option value="pixel">Pixel grid (counter-clockwise from +x)</option>
             <option value="sky">Sky (east of north)</option>
           </Select>
-          <p className={s.help}>{frame ? FRAME_LEAD[frame] : "The frame is unresolved; Vesqira does not assume one."}</p>
-          <Select label="What the angle is" value={quantity} onChange={(e) => setQuantity(e.target.value as "" | AngleQuantity)}>
+          <Select inline label="What the angle is" description={quantity ? QUANTITY_TEXT[quantity] : "What the angle describes is unresolved; Vesqira does not assume it."} value={quantity} onChange={(e) => setQuantity(e.target.value as "" | AngleQuantity)}>
             <option value="">Not declared</option>
             {(Object.keys(QUANTITY_LABEL) as AngleQuantity[]).map((q) => <option key={q} value={q}>{QUANTITY_LABEL[q]}</option>)}
           </Select>
-          <p className={s.help}>{quantity ? QUANTITY_TEXT[quantity] : "What the angle describes is unresolved; Vesqira does not assume it."}</p>
         </>
       ) : null}
       <Button type="button" variant="primary" disabled={busy || (kind === "axial" && unit === "")} onClick={apply}>{kind === "scalar" ? "Use as scalar" : "Declare axial"}</Button>

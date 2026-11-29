@@ -1,20 +1,22 @@
 import type { ReactNode } from "react";
 import s from "./Basis.module.css";
 
+/** A full stop that ends a sentence: followed by a space and a capital, digit, quote or bracket, and not the end of e.g., i.e. or vs. */
+const SENTENCE_END = /(?<!\b(?:e\.g|i\.e|vs|cf|approx))[.!?](?=\s+[A-Z0-9“"‘'(])/;
+
 /**
- * The first clause of a long provenance sentence: up to the first "; " (or the end), cut at a word near `max` characters.
- * The whole sentence is still shown in the disclosure, so nothing is dropped, only moved one click away.
+ * What a Basis note says up front, always a whole statement, never cut at a character count and never ended with an ellipsis:
+ * the first sentence; and when that sentence is longer than `max` characters, its first clause (up to the first "; ") with a
+ * full stop. The whole text goes behind the disclosure, so nothing is dropped, only moved one click away. Equal to the trimmed
+ * text when there is nothing more to say.
  */
-export function leadClause(text: string, max = 96): string {
-  const semi = text.indexOf("; ");
-  const first = semi > 0 ? text.slice(0, semi) : text.replace(/\.$/, "");
-  if (first.length <= max) return first.replace(/[.,:]$/, "");
-  const room = first.slice(0, max);
-  const at = room.lastIndexOf(" ");
-  let cut = room.slice(0, at > max / 2 ? at : max);
-  // never leave a parenthesis open: drop the unfinished parenthetical whole
-  if ((cut.match(/\(/g) ?? []).length > (cut.match(/\)/g) ?? []).length) cut = cut.slice(0, cut.lastIndexOf("("));
-  return `${cut.replace(/[\s,;:(]+$/, "")}…`;
+export function leadSentence(text: string, max = 110): string {
+  const t = text.trim();
+  const end = t.search(SENTENCE_END);
+  const first = end === -1 ? t : t.slice(0, end + 1);
+  if (first.length <= max) return first;
+  const semi = first.indexOf("; ");
+  return semi > 0 ? `${first.slice(0, semi)}.` : first;
 }
 
 /**
@@ -37,11 +39,11 @@ export function Basis({ summary, label = "Basis", tone = "note", role, children 
 }
 
 /**
- * A sentence shown as one line with the rest behind "Basis": the first clause (see leadClause) up front, the whole sentence in
- * the disclosure. A sentence that is short enough is just the line.
+ * A note shown as its first sentence (see leadSentence) with the whole text behind "Basis". A note that is one short sentence is
+ * just the line.
  */
 export function BasisNote({ text, label, tone }: { text: string; label?: string; tone?: "note" | "quiet" }) {
-  const lead = leadClause(text);
-  if (lead === text.replace(/\.$/, "")) return <Basis summary={text} {...(tone ? { tone } : {})} />;
-  return <Basis summary={`${lead}${lead.endsWith("…") ? "" : "."}`} {...(label ? { label } : {})} {...(tone ? { tone } : {})}>{text}</Basis>;
+  const lead = leadSentence(text);
+  if (lead === text.trim()) return <Basis summary={lead} {...(tone ? { tone } : {})} />;
+  return <Basis summary={lead} {...(label ? { label } : {})} {...(tone ? { tone } : {})}>{text}</Basis>;
 }

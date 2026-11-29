@@ -6,7 +6,11 @@ import s from "./ChannelTimeline.module.css";
 
 const LISTED_FLAGS = 12;
 
-/** Channel scrubber. Arrows step 1, Page Up/Down step 10, Home/End jump to the ends; flagged channels are marked. */
+/**
+ * Channel scrubber. Arrows step 1, Page Up/Down step 10, Home/End jump to the ends; flagged channels are marked.
+ * It sets the channel of the one map the inspector shows (`v`), so the slider is named after that map: with two maps on different
+ * channels the name says which one moves. A linked map that follows is said by the link bar, not here.
+ */
 export function ChannelTimeline({ v }: { v: Viewer }) {
   const { view, channels, channel } = v;
   if (!view) return <p className={s.note}>{v.viewError ?? "Reading the cube layout…"}</p>;
@@ -33,7 +37,7 @@ export function ChannelTimeline({ v }: { v: Viewer }) {
         {flag.tone === "warn" ? <Pill tone="warn">{flag.text}</Pill> : <span className={s.spec}>{flag.text}</span>}
       </div>
       <Slider
-        label="Channel"
+        label={v.name ? `Channel of ${v.name}` : "Channel"}
         min={0}
         max={channels - 1}
         step={1}

@@ -10,12 +10,10 @@
   border-top: var(--bw) solid var(--line);
 }
 
-/* "Also show as": a label-and-value block like the facts above it, with its explanation quiet underneath */
+/* "Also show as": a title with its explanation quiet underneath (the .help style: text-3, 12/16) */
 .convertHead {
-  margin: 0;
-  color: var(--text-3);
-  font-size: var(--text-xs);
-  line-height: var(--lh-xs);
+  display: grid;
+  gap: var(--sp-1);
 }
 
 .convertTitle {

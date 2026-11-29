@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Basis, leadClause, ScrollTable, useRoving } from ".";
+import { Basis, BasisNote, leadSentence, ScrollTable, useRoving } from ".";
 import { rovingTarget } from "./roving";
 import { scrollEdges } from "./ScrollTable";
 
@@ -90,12 +90,32 @@ describe("useRoving", () => {
 });
 
 describe("Basis", () => {
-  it("keeps the whole sentence one click away and the summary short", () => {
-    const text = "hi_cube.fits contours of channel 41 at 3, 5 σ; placed by WCS geometry (astropy); never resampled onto the base grid";
-    expect(leadClause(text)).toBe("hi_cube.fits contours of channel 41 at 3, 5 σ");
-    expect(leadClause("a ".repeat(80), 20).length).toBeLessThanOrEqual(21);
-    expect(leadClause("x.fits contours of channel 41 (8 km/s) at 3, 5, 10 × σ (σ = 0.2347 K, 1.4826 × MAD of that channel)", 70)).toBe("x.fits contours of channel 41 (8 km/s) at 3, 5, 10 × σ…");
-    render(<Basis summary={leadClause(text)}>{text}</Basis>);
+  it("keeps the whole text one click away and puts a whole statement up front", () => {
+    const text = "hi_cube.fits contours of channel 41 (8 km/s) at 3, 5, 10 × σ (σ = 0.2347 K, 1.4826 × MAD of that channel, signal included); placed by WCS geometry (astropy); never resampled onto the base grid.";
+    expect(leadSentence(text)).toBe("hi_cube.fits contours of channel 41 (8 km/s) at 3, 5, 10 × σ (σ = 0.2347 K, 1.4826 × MAD of that channel, signal included).");
+    render(<Basis summary={leadSentence(text)}>{text}</Basis>);
+    expect(screen.getByText("Basis")).toBeInTheDocument();
+    expect(screen.getByText(text)).toBeInTheDocument();
+  });
+
+  it("leadSentence is the first sentence; a short one keeps its semicolon, a long one stops at its first clause, none ends in an ellipsis", () => {
+    expect(leadSentence("Pixel numbers follow FITS. Click the image to pin a pixel; Esc releases it.")).toBe("Pixel numbers follow FITS.");
+    expect(leadSentence("The axis is the file's; no frame change is offered.")).toBe("The axis is the file's; no frame change is offered.");
+    expect(leadSentence("e.g. a value of 0.2347 K. Then more.")).toBe("e.g. a value of 0.2347 K.");
+    const long = `${"word ".repeat(30)}end; and the rest of it.`;
+    expect(leadSentence(long)).toBe(`${"word ".repeat(30)}end.`);
+    const noClause = "word ".repeat(40).trim();
+    expect(leadSentence(noClause)).toBe(noClause);
+    for (const t of [long, noClause, "a. B c d"]) expect(leadSentence(t).endsWith("…")).toBe(false);
+  });
+
+  it("BasisNote shows a lone short sentence as is and anything longer as its lead with the whole text behind Basis", () => {
+    const { unmount } = render(<BasisNote text="One short sentence." />);
+    expect(screen.queryByText("Basis")).toBeNull();
+    unmount();
+    const text = "First sentence. Second sentence with the detail.";
+    render(<BasisNote text={text} />);
+    expect(screen.getByText("First sentence.")).toBeInTheDocument();
     expect(screen.getByText("Basis")).toBeInTheDocument();
     expect(screen.getByText(text)).toBeInTheDocument();
   });
