@@ -67,7 +67,7 @@ describe("UndoBar", () => {
     render(<UndoBar surface="map" iconOnly undoName="draw region" redoName={null} onUndo={onUndo} onRedo={() => undefined} />);
     expect(screen.getByRole("group", { name: "Undo and redo for the map" })).toBeInTheDocument();
     const undo = screen.getByRole("button", { name: "Undo: draw region" });
-    expect(undo).toHaveTextContent(""); // no visible words
+    expect(undo).not.toHaveAttribute("aria-label"); // the name is hidden text, so a label lookup for "change range" finds the select, not this button
     await userEvent.click(undo);
     expect(onUndo).toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Redo" })).toBeDisabled();

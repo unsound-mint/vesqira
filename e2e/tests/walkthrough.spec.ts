@@ -111,14 +111,15 @@ test("register, read, region, orientation, compare, figure, share, review", asyn
   await expect(inspector(page).getByText(/^12\d{3}(\.\d+)? mK$/)).toBeVisible();
   await expect(inspector(page).getByText(/doppler_radio/)).toBeVisible();
   await expect(inspector(page).locator("dd", { hasText: /12\.\d+ K$/ })).toBeVisible(); // the native value is still listed
-  const frameNote = inspector(page).locator("details", { hasText: /a frame change such as TOPOCENT to LSRK is not offered/ }); // the rest of the note sits behind its Basis
-  await frameNote.locator("summary").click();
-  await expect(frameNote.getByText(/a frame change such as TOPOCENT to LSRK is not offered/)).toBeVisible();
   await expectNoAxeViolations(page);
   await inspector(page).getByLabel("Spectral unit").selectOption("");
   await inspector(page).getByLabel("Sky frame").selectOption("");
   await inspector(page).getByLabel("Value unit").selectOption("");
   await page.keyboard.press("Escape"); // release the pinned pixel
+  // the rest of the reference-frame note sits behind its Basis (opened after Escape, which the viewer has to receive to release the pin)
+  const frameNote = inspector(page).locator("details", { hasText: /a frame change such as TOPOCENT to LSRK is not offered/ });
+  await frameNote.locator("summary").click();
+  await expect(frameNote.getByText(/a frame change such as TOPOCENT to LSRK is not offered/)).toBeVisible();
 
   // ---- missing data is not zero ----
   const nan = await pixelAt(page, 32, 24, 3, 3);

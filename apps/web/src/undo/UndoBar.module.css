@@ -11,6 +11,22 @@
   font-size: var(--text-sm);
 }
 
+/* icon-only: the same quiet square as an icon button; the words stay for assistive technology */
+.bar .iconBtn {
+  position: relative;
+  width: var(--ctl-sm);
+  padding: 0;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .link {
   padding: 0;
   border: 0;

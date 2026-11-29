@@ -1,11 +1,12 @@
 import { Redo2, Undo2 } from "lucide-react";
-import { Button, IconButton } from "../ui";
+import { Button } from "../ui";
 import s from "./UndoBar.module.css";
 
 /**
  * Undo and Redo for one surface, each naming the command it would reverse ("Undo: move panel"). `iconOnly` is for a toolbar
  * with no room for the words: the buttons are quiet icons whose accessible name is the same text the labelled button shows,
- * so the name of the command is still read and still found.
+ * so the name of the command is still read and still found. The name is hidden text, not an aria-label, so the buttons stay
+ * out of label lookups ("Range" finds the range select, not "Undo: change range").
  */
 export function UndoBar({ surface, undoName, redoName, busy = false, error = null, iconOnly = false, onUndo, onRedo, onDismiss }: {
   surface: string;
@@ -24,8 +25,8 @@ export function UndoBar({ surface, undoName, redoName, busy = false, error = nul
     <div className={s.bar} role="group" aria-label={`Undo and redo for the ${surface}`}>
       {iconOnly ? (
         <>
-          <IconButton icon={Undo2} label={undoLabel} title={`${undoLabel} (Ctrl+Z)`} disabled={!undoName || busy} onClick={onUndo} />
-          <IconButton icon={Redo2} label={redoLabel} title={`${redoLabel} (Ctrl+Shift+Z)`} disabled={!redoName || busy} onClick={onRedo} />
+          <Button variant="ghost" className={s.iconBtn} icon={Undo2} disabled={!undoName || busy} onClick={onUndo} title={`${undoLabel} (Ctrl+Z)`}><span className={s.sr}>{undoLabel}</span></Button>
+          <Button variant="ghost" className={s.iconBtn} icon={Redo2} disabled={!redoName || busy} onClick={onRedo} title={`${redoLabel} (Ctrl+Shift+Z)`}><span className={s.sr}>{redoLabel}</span></Button>
         </>
       ) : (
         <>
