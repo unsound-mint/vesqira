@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, openShareForm, test } from "../fixtures";
+import { expect, openRailMenu, openShareForm, test } from "../fixtures";
 import type { Page } from "@playwright/test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -147,6 +147,7 @@ test("arrange a board with the keyboard and the mouse, undo, reload, present, pr
   // the owner's board on a phone: stacked, in reading order, with no handles to drag
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
+  await openRailMenu(page);
   await page.getByRole("button", { name: "Boards", exact: true }).click();
   await page.getByLabel("Board", { exact: true }).selectOption({ label: "Grid board" });
   await expect(page.getByRole("heading", { name: "Grid B" })).toBeVisible();

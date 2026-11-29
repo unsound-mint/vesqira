@@ -100,3 +100,12 @@ export async function openShareForm(page: import("@playwright/test").Page): Prom
   if ((await share.getAttribute("aria-expanded")) !== "true") await share.click();
   await expect(page.getByRole("region", { name: "Share for review" })).toBeVisible();
 }
+
+/**
+ * At phone width (<= 560 px) the rail is a list behind the title bar's "Surfaces" button: opens it so the rail buttons can be clicked.
+ * A no-op wherever the rail is a column. Choosing a surface closes the list again.
+ */
+export async function openRailMenu(page: import("@playwright/test").Page): Promise<void> {
+  const surfaces = page.getByRole("button", { name: "Surfaces", exact: true });
+  if ((await surfaces.isVisible()) && (await surfaces.getAttribute("aria-expanded")) !== "true") await surfaces.click();
+}

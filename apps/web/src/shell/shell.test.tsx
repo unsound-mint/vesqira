@@ -105,7 +105,40 @@ describe("Shell on a narrow screen", () => {
   });
 });
 
-const pressedInRail = () => within(screen.getByRole("navigation", { name: "Workbench" })).getAllByRole("button").filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.getAttribute("aria-label"));
+describe("Shell phone-width surfaces list", () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => vi.unstubAllGlobals());
+
+  // the breakpoint itself is CSS (not run in jsdom): what is checked here is that the button, its state and the list's items work by keyboard and by name
+  it("opens the rail's buttons from one Surfaces button, with the same names, and closes on choosing one", async () => {
+    const user = userEvent.setup();
+    render(<Shell />);
+    const surfaces = screen.getByRole("button", { name: "Surfaces" });
+    const rail = screen.getByRole("navigation", { name: "Workbench" });
+    expect(surfaces).toHaveAttribute("aria-expanded", "false");
+    expect(surfaces).toHaveAttribute("aria-controls", rail.id);
+    await user.click(surfaces);
+    expect(surfaces).toHaveAttribute("aria-expanded", "true");
+    expect(within(rail).getByRole("button", { name: "Open project…" })).toHaveFocus(); // the current surface takes focus
+    for (const name of ["Explorer", "Boards", "Results table", "Compare a family of maps", "Jobs", "Reports"]) {
+      expect(within(rail).getByRole("button", { name })).not.toHaveAttribute("aria-label"); // named by its text
+    }
+    await user.click(within(rail).getByRole("button", { name: "Boards" }));
+    expect(surfaces).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("closes on Escape and gives focus back to the button", async () => {
+    const user = userEvent.setup();
+    render(<Shell />);
+    const surfaces = screen.getByRole("button", { name: "Surfaces" });
+    await user.click(surfaces);
+    await user.keyboard("{Escape}");
+    expect(surfaces).toHaveAttribute("aria-expanded", "false");
+    expect(surfaces).toHaveFocus();
+  });
+});
+
+const pressedInRail =() => within(screen.getByRole("navigation", { name: "Workbench" })).getAllByRole("button").filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.textContent);
 
 describe("Shell rail and status bar", () => {
   beforeEach(() => localStorage.clear());

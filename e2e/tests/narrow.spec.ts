@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "../fixtures";
+import { expect, openRailMenu, test } from "../fixtures";
 import os from "node:os";
 import path from "node:path";
 
@@ -31,6 +31,7 @@ for (const width of [390, 600, 800]) {
         await page.evaluate(() => localStorage.setItem("vesqira.layout.v1", JSON.stringify({ side: 280, insp: 360, timeline: 196, sideOpen: true, inspOpen: true, timelineOpen: true })));
         // a layout saved on a wide screen says the explorer is open
         await page.reload();
+        await openRailMenu(page); // at 390 px the rail is a list behind "Surfaces"
         const rail = page.getByRole("button", { name, exact: true });
         if (name === "Terminal" && !(await rail.count())) continue;
         await rail.click();
