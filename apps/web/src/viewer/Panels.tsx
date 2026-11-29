@@ -299,13 +299,13 @@ export function DisplayControls({ v }: { v: Viewer }) {
 
   return (
     <div className={s.wrap}>
-      <Select label="Colormap" value={v.colormap} onChange={(e) => v.setColormap(e.target.value as ColormapId)}>
+      <Select inline label="Colormap" value={v.colormap} onChange={(e) => v.setColormap(e.target.value as ColormapId)}>
         {COLORMAPS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
       </Select>
-      <Select label="Stretch" value={v.stretch} onChange={(e) => v.setStretch(e.target.value as Stretch)}>
+      <Select inline label="Stretch" value={v.stretch} onChange={(e) => v.setStretch(e.target.value as Stretch)}>
         {STRETCHES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
       </Select>
-      <Select label="Range" value={v.range} onChange={(e) => {
+      <Select inline label="Range" value={v.range} onChange={(e) => {
         const mode = e.target.value as RangeMode;
         if (mode === "custom" && !v.customLimits && stats) v.setCustomLimits(limits(stats, v.range));   // start from what is shown now
         v.setRange(mode);
@@ -315,7 +315,7 @@ export function DisplayControls({ v }: { v: Viewer }) {
       {v.plane && stats && !v.plane.head.preview ? (
         <>
           {v.region || savedList.length > 0 ? (
-            <Select label="Histogram of" value={histValue} onChange={(e) => setHistOf(e.target.value)}>
+            <Select inline label="Histogram of" value={histValue} onChange={(e) => setHistOf(e.target.value)}>
               <option value="plane">Plane</option>
               {v.region && !drawnIsSaved ? <option value="drawn">Region: drawn region</option> : null}
               {savedList.map((r) => <option key={r.id} value={`s${r.id}`}>Region: {r.name}</option>)}

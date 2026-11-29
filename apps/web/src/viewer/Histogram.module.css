@@ -65,17 +65,18 @@
   font-size: var(--text-xs);
 }
 
+/* the two limits are a pair under one label, in the same label column as the select rows above (design-system.md, rule 4) */
 .inputs {
-  display: flex;
-  gap: var(--sp-2);
+  display: grid;
+  grid-template-columns: var(--field-label-w, calc(var(--sp-8) * 3)) repeat(2, minmax(0, 1fr));
+  gap: var(--sp-1) var(--sp-2);
+  align-items: center;
 }
 
-.inputs label {
-  display: grid;
-  flex: 1;
-  gap: var(--sp-1);
-  color: var(--text-2);
-  font-size: var(--text-xs);
+.inputsLabel {
+  color: var(--text-3);
+  font-size: var(--text-sm);
+  line-height: var(--lh-xs);
 }
 
 .num {
