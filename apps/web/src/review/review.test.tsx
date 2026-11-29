@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { BoardsView } from "../boards/BoardsView";
 import { captionLines } from "../viewer/figure";
@@ -41,12 +41,36 @@ describe("review page", () => {
     });
     render(<ReviewPage token="tok" />);
     await screen.findByRole("heading", { name: "Group meeting" });
-    await userEvent.type(screen.getByLabelText(/Your name/), "Dr. X");
+    expect(screen.queryByLabelText(/Your name/)).toBeNull(); // not asked up front
     await userEvent.type(screen.getByLabelText("Comment"), "Why this stretch?");
+    expect(screen.getByRole("button", { name: "Send comment" })).toBeDisabled(); // text alone is not enough: the name is needed
+    await userEvent.type(screen.getByLabelText(/Your name/), "Dr. X");
     await userEvent.click(screen.getByRole("button", { name: "Send comment" }));
     await waitFor(() => expect(screen.getByText("Why this stretch?")).toBeInTheDocument());
     const post = calls.find((c) => c.init?.method === "POST")!;
     expect(JSON.parse(String(post.init!.body))).toEqual({ figureRevision: "r1", author: "Dr. X", body: "Why this stretch?" });
+    expect(localStorage.getItem("vesqira.reviewer.name")).toBe("Dr. X");
+  });
+
+  it("does not ask again once a name is remembered, and lets the reviewer change it", async () => {
+    localStorage.setItem("vesqira.reviewer.name", "Dr. X");
+    mockFetch({ "/review-api/tok": () => ({ body: review }) });
+    render(<ReviewPage token="tok" />);
+    await screen.findByRole("heading", { name: "Group meeting" });
+    await userEvent.type(screen.getByLabelText("Comment"), "Hello");
+    expect(screen.queryByLabelText(/Your name/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Send comment" })).toBeEnabled();
+    await userEvent.click(within(screen.getByRole("region", { name: "Comments on Peak channel" })).getByRole("button", { name: "Change name" }));
+    expect(screen.getByLabelText(/Your name/)).toHaveValue("Dr. X");
+  });
+
+  it("shows one title with the frozen state and the valid-until date as chips", async () => {
+    mockFetch({ "/review-api/tok": () => ({ body: review }) });
+    render(<ReviewPage token="tok" />);
+    await screen.findByRole("heading", { name: "Group meeting" });
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getByText(/^Frozen /)).toBeInTheDocument();
+    expect(screen.getByText(/^Valid until /)).toBeInTheDocument();
   });
 
   it("shows the author's saved layout read-only: panels in reading order, placed by their columns, with no way to move them", async () => {
@@ -185,6 +209,7 @@ describe("threads on a review", () => {
   });
 
   it("sends a reply to the thread and a comment with a marked place", async () => {
+    localStorage.setItem("vesqira.reviewer.name", "Prof");
     const calls = mockFetch({
       "/review-api/tok/comments": (init) => {
         const b = JSON.parse(String(init!.body));
@@ -197,7 +222,7 @@ describe("threads on a review", () => {
     await userEvent.type(screen.getByLabelText("Reply to Prof"), "Thanks");
     await userEvent.click(screen.getByRole("button", { name: "Reply" }));
     await waitFor(() => expect(screen.getByText("Thanks")).toBeInTheDocument());
-    expect(JSON.parse(String(calls.find((c) => c.init?.method === "POST")!.init!.body))).toEqual({ parentId: 7, author: "", body: "Thanks" });
+    expect(JSON.parse(String(calls.find((c) => c.init?.method === "POST")!.init!.body))).toEqual({ parentId: 7, author: "Prof", body: "Thanks" });
 
     await userEvent.click(screen.getByRole("button", { name: "Mark a place on the picture" }));
     const layer = screen.getByRole("application");
@@ -230,9 +255,13 @@ describe("review request", () => {
     expect(screen.getByText(/not an assessment of any run/)).toBeInTheDocument();
     await userEvent.click(screen.getByLabelText("Changes requested"));
     await userEvent.type(screen.getByLabelText("Note (optional)"), "Rescale");
+    await userEvent.click(screen.getByRole("button", { name: "Send outcome" })); // an outcome carries a name too: nothing is sent without one
+    expect(screen.getByRole("alert")).toHaveTextContent("Add your name");
+    expect(calls.some((c) => c.init?.method === "POST")).toBe(false);
+    await userEvent.type(screen.getByLabelText(/Your name/), "Prof");
     await userEvent.click(screen.getByRole("button", { name: "Send outcome" }));
     await waitFor(() => expect(screen.getByText(/Currently: Changes requested/)).toBeInTheDocument());
-    expect(JSON.parse(String(calls.find((c) => c.init?.method === "POST")!.init!.body))).toEqual({ outcome: "changes_requested", note: "Rescale", author: "" });
+    expect(JSON.parse(String(calls.find((c) => c.init?.method === "POST")!.init!.body))).toEqual({ outcome: "changes_requested", note: "Rescale", author: "Prof" });
   });
 });
 
@@ -247,7 +276,18 @@ describe("what is new since the last visit", () => {
     render(<ReviewPage token="tok" />);
     expect(await screen.findByText(/Since your last visit/)).toBeInTheDocument();
     expect(screen.getAllByText("New")).toHaveLength(1); // the reply, not the reviewer's own earlier comment
-    expect(screen.getByLabelText(/Your name/)).toHaveValue("Prof");
+    await userEvent.type(screen.getByLabelText("Comment"), "Another thought");
+    expect(screen.getByText(/Posting as/)).toHaveTextContent("Posting as Prof");
+  });
+
+  it("refuses a reply without a name and says where to give it", async () => {
+    const calls = mockFetch({ "/review-api/tok": () => ({ body: { ...review, comments: [root] } }) });
+    render(<ReviewPage token="tok" />);
+    await screen.findByText("What is this?");
+    await userEvent.type(screen.getByLabelText("Reply to Prof"), "Thanks");
+    await userEvent.click(screen.getByRole("button", { name: "Reply" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Add your name first");
+    expect(calls.some((c) => c.init?.method === "POST")).toBe(false);
   });
 
   it("shows nothing as new on a first visit", async () => {
@@ -265,6 +305,7 @@ describe("review page error reference", () => {
       if (init?.method === "POST") return new Response("temporarily unavailable", { status: 500, headers: { "Content-Type": "text/plain", "X-Request-Id": "rev-ref-12345" } });
       return new Response(JSON.stringify(review), { status: 200, headers: { "Content-Type": "application/json" } });
     }));
+    localStorage.setItem("vesqira.reviewer.name", "Prof");
     render(<ReviewPage token="tok" />);
     await screen.findByRole("heading", { name: "Group meeting" });
     await userEvent.type(screen.getByLabelText("Comment"), "Why?");

@@ -1,0 +1,40 @@
+/* The start screen: Recent and Open are plain columns, not boxes. Hierarchy comes from the title weight and 24px of space
+   (design-system.md, composition rule 2). The page frame, the recent rows and the notes come from Projects.module.css. */
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--w-medium);
+  letter-spacing: -0.01em;
+}
+
+.form {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.forms {
+  display: grid;
+  gap: var(--sp-6);
+}
+
+.help {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--w-medium);
+  letter-spacing: -0.01em;
+  line-height: var(--lh-xl);
+}

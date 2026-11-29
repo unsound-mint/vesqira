@@ -9,29 +9,63 @@
 
 .head {
   display: grid;
-  gap: var(--sp-3);
+  gap: var(--sp-2);
 }
 
+/* the title and meta line follow the reading scale (design-system.md, "Reading scale (reports)") */
 .h1 {
   margin: 0;
-  font-size: var(--text-xl);
-  font-weight: var(--w-strong);
-  line-height: var(--lh-xl);
+  font-size: var(--text-doc-title);
+  font-weight: var(--w-medium);
+  letter-spacing: -0.01em;
+  line-height: var(--lh-doc-title);
+  text-wrap: balance;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+
+/* the name is asked at the first comment, under the text that is about to go out */
+.who {
+  max-width: 320px;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .h2 {
   margin: 0;
   font-size: var(--text-lg);
-  font-weight: var(--w-strong);
+  font-weight: var(--w-medium);
+  letter-spacing: -0.01em;
 }
 
+/* a figure is not boxed: the picture has its own frame and the groups are separated by space (rule 2) */
 .fig {
   display: grid;
   gap: var(--sp-3);
-  padding: var(--sp-4);
-  border: var(--bw) solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--bg-1);
+}
+
+.outcome {
+  display: grid;
+  gap: var(--sp-3);
+  padding-top: var(--sp-6);
+  border-top: var(--bw) solid var(--line);
 }
 
 .img {
@@ -51,7 +85,10 @@
 }
 
 .cap {
+  max-width: var(--doc-measure);
   color: var(--text);
+  font-size: var(--text-doc);
+  line-height: var(--lh-doc);
 }
 
 .noteBox {
@@ -114,7 +151,7 @@
 /* the figures of a board nobody arranged stack as they always did; an arranged board keeps its columns (ADR 0060) */
 .board {
   display: grid;
-  gap: var(--sp-6);
+  gap: var(--sp-8);
 }
 
 .board[data-arranged] {

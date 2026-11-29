@@ -6,6 +6,7 @@ import { hasNativeDialogs, pickFolder } from "../files/desktop";
 import { Button, PathField, Select } from "../ui";
 import { location, num } from "./format";
 import s from "./Projects.module.css";
+import o from "./OpenProject.module.css";
 
 type Host = { id: number; name: string };
 
@@ -28,10 +29,10 @@ export function OpenProject({ recent, hosts, currentId, busy, error, onOpen }: {
   return (
     <div className={s.root}>
       <div className={s.page}>
-        <h2 className={s.pageTitle}>Open a project</h2>
+        <h2 className={o.pageTitle}>Open a project</h2>
         <div className={s.two}>
-          <section className={s.card} aria-labelledby="recent-h">
-            <h3 id="recent-h" className={s.cardTitle}>Recent</h3>
+          <section className={o.section} aria-labelledby="recent-h">
+            <h3 id="recent-h" className={o.title}>Recent</h3>
             {recent.length === 0 ? (
               <p className={s.note}>No project opened yet. Open the folder you work in: Vesqira finds runs, data, configs and job scripts by itself.</p>
             ) : (
@@ -51,22 +52,24 @@ export function OpenProject({ recent, hosts, currentId, busy, error, onOpen }: {
             )}
           </section>
 
-          <section className={s.card} aria-labelledby="open-h">
-            <h3 id="open-h" className={s.cardTitle}>Open</h3>
-            <form className={s.form} onSubmit={submitLocal}>
-              <PathField label="Folder on this computer" kind="dir" placeholder="~/Projects/my-project" value={local} onChange={setLocal} hosts={hosts} pick={hasNativeDialogs() ? pickFolder : undefined} />
-              <div><Button type="submit" variant="primary" icon={FolderOpen} disabled={busy || !local.trim()}>{busy ? "Opening…" : "Open folder"}</Button></div>
-            </form>
-            <form className={s.form} onSubmit={submitRemote}>
-              <Select label="Host" value={hostId ?? ""} onChange={(e) => { setHostId(e.target.value ? Number(e.target.value) : null); setRemote(""); }}>
-                <option value="">{hosts.length === 0 ? "No hosts added yet" : "Choose a host"}</option>
-                {hosts.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
-              </Select>
-              <PathField label="Folder on the host" kind="dir" hostId={hostId} hosts={hosts} placeholder="~/path/on/the/host" value={remote} onChange={setRemote} disabled={hostId === null} />
-              <div><Button type="submit" icon={FolderOpen} disabled={busy || hostId === null || !remote.trim()}>Open on host</Button></div>
-            </form>
+          <section className={o.section} aria-labelledby="open-h">
+            <h3 id="open-h" className={o.title}>Open</h3>
+            <div className={o.forms}>
+              <form className={o.form} onSubmit={submitLocal}>
+                <PathField label="Folder on this computer" kind="dir" placeholder="~/Projects/my-project" value={local} onChange={setLocal} hosts={hosts} pick={hasNativeDialogs() ? pickFolder : undefined} />
+                <div><Button type="submit" variant="primary" icon={FolderOpen} disabled={busy || !local.trim()}>{busy ? "Opening…" : "Open folder"}</Button></div>
+              </form>
+              <form className={o.form} onSubmit={submitRemote}>
+                <Select label="Host" value={hostId ?? ""} onChange={(e) => { setHostId(e.target.value ? Number(e.target.value) : null); setRemote(""); }}>
+                  <option value="">{hosts.length === 0 ? "No hosts added yet" : "Choose a host"}</option>
+                  {hosts.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
+                </Select>
+                <PathField label="Folder on the host" kind="dir" hostId={hostId} hosts={hosts} placeholder="~/path/on/the/host" value={remote} onChange={setRemote} disabled={hostId === null} />
+                <div><Button type="submit" icon={FolderOpen} disabled={busy || hostId === null || !remote.trim()}>Open on host</Button></div>
+              </form>
+            </div>
             {error ? <p role="alert" className={s.err}>{error}</p> : null}
-            <p className={s.note}>Opening a folder lets Vesqira read inside it (and only inside it). Nothing is written until you confirm a layout.</p>
+            <p className={o.help}>Opening a folder lets Vesqira read inside it (and only inside it). Nothing is written until you confirm a layout.</p>
           </section>
         </div>
       </div>

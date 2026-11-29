@@ -301,8 +301,8 @@ test("register, read, region, orientation, compare, figure, share, review", asyn
   }
   await expect(sup.getByText("Is the colour stretch hiding the edge?")).toBeVisible();
   await expectNoAxeViolations(sup);
-  await sup.getByLabel(/Your name/).fill("Prof. Reviewer");
   await sup.getByRole("textbox", { name: "Comment", exact: true }).fill("Why the 1st to 99th percentile limits?");
+  await sup.getByLabel(/Your name/).fill("Prof. Reviewer"); // asked once the first comment is being written
   await sup.getByRole("button", { name: "Send comment" }).click();
   await expect(sup.getByText("Why the 1st to 99th percentile limits?")).toBeVisible();
 
