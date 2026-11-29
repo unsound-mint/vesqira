@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import type { Dataset, Header, ImageDataset } from "../api/catalog";
 import { lut } from "./colormaps";
 import { glyphStride, orientationLines } from "./glyphs";
-import { axialMeanText, InterpretationPanel, meanText, reliabilityChoices, suggestCompanion } from "./OrientationPanels";
+import { axialMeanText, InterpretationPanel, meanText, OrientationStats, reliabilityChoices, suggestCompanion } from "./OrientationPanels";
 import type { AxialSummary } from "../api/planes";
 import type { Run } from "../api/runs";
 import { axialDegrees, renderPlane } from "./render";
@@ -243,5 +243,32 @@ describe("mean orientation wording", () => {
     expect(meanText(a({ resultant: 0 }))).toBe("no mean orientation (the orientations cancel)");
     expect(meanText(a({ n: 0 }))).toBe("no mean orientation (no pixel has a value)");
     expect(meanText(a({ defined: true, mean_deg: 12.345, resultant: 0.9 }))).toBe("12.35°");
+  });
+});
+
+describe("the orientation panels' layout contract", () => {
+  const ds = (): Dataset => ({ id: 1, name: "psi.fits", path: "/d/psi.fits", sizeBytes: 1, modifiedAt: "", addedAt: "", interpretation: null, nature: "", unitDeclaration: null, hostId: 0,
+    header: { axes: [{ axis: 1, length: 4 }, { axis: 2, length: 4 }] } as unknown as Header,
+    orientationHeader: { product: "psi", psiFrame: "PIXEL", psiAngle: "BFIELD", params: [{ key: "VGTDN", value: "10" }], resolution: null, notes: [], profile: "profile:VGT.jl@1", unresolved: ["frame"], orientation: null, conflicts: [] } as unknown as Dataset["orientationHeader"] }) as ImageDataset;
+  const viewer = { view: { channels: 1 }, plane: { head: { stats: { min: 0, max: 3.1 } } } } as unknown as Viewer;
+
+  it("has one Basis disclosure in the interpretation section, and keeps every honesty statement in it", async () => {
+    const { container } = render(<InterpretationPanel v={viewer} dataset={ds()} datasets={[ds()]} declare={async () => null} />);
+    await userEvent.selectOptions(screen.getByLabelText("Treat this map as"), "axial");
+    expect(container.querySelectorAll("details")).toHaveLength(1);
+    const body = container.querySelector("details")!;
+    expect(body).toHaveTextContent(/frame is unresolved: the file does not say which direction the angle is measured from/);
+    expect(body).toHaveTextContent(/What the angle describes is unresolved: the file does not say/);
+    expect(body).toHaveTextContent(/the range is not assumed to be 0 to 1/);
+    expect(body).toHaveTextContent(/VGT keywords in the file \(psi\): 1 declared/);
+  });
+
+  it("puts both statistics groups in one label column", () => {
+    const sum = (over: Partial<AxialSummary>): AxialSummary => ({ defined: true, mean_deg: 14.45, resultant: 0.2574, n: 15, reason: null, ...over }) as AxialSummary;
+    const v = { interp: { reliabilityId: 2 }, region: null, axialError: null, axial: { values_fit_radians: false, pixels: 16, angles_finite: 15, angles_excluded: 1, outside_zero_to_180: 0, unweighted: sum({}), weighted: { ...sum({ mean_deg: 23.22 }), unknown_weight_excluded: 0 } } } as unknown as Viewer;
+    const { container } = render(<OrientationStats v={v} />);
+    expect(container.querySelectorAll("dl")).toHaveLength(1);
+    expect(container.querySelectorAll("details")).toHaveLength(1);
+    expect(screen.getByText("Weighted by reliability")).toBeInTheDocument();
   });
 });

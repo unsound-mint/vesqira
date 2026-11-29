@@ -6,23 +6,25 @@
 
 .list {
   display: grid;
-  gap: var(--sp-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* no card inside a panel (design-system.md, rule 2): rows are told apart by one hairline, and the row being edited by an accent edge */
 .row {
   display: grid;
   gap: var(--sp-1);
-  padding: var(--sp-2);
-  border: var(--bw) solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--bg-2);
+  padding: var(--sp-2) 0;
+}
+
+.row + .row {
+  border-top: var(--bw) solid var(--line);
 }
 
 .row[aria-current="true"] {
-  border-color: var(--accent);
+  padding-left: var(--sp-2);
+  border-left: 2px solid var(--accent);
 }
 
 .head {

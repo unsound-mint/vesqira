@@ -21,7 +21,7 @@ describe("comparing maps", () => {
     const picked: (number | null)[] = [];
     render(<ComparePicker datasets={all} selectedId={1} compareId={null} onChange={(id) => picked.push(id)} />);
     const sel = screen.getByLabelText("Compare with");
-    expect(Array.from((sel as HTMLSelectElement).options).map((o) => o.text)).toEqual(["Nothing", "b.fits", "c.fits"]);
+    expect(Array.from((sel as HTMLSelectElement).options).map((o) => o.text)).toEqual(["No comparison", "b.fits", "c.fits"]);
     await userEvent.selectOptions(sel, "2");
     expect(picked).toEqual([2]);
   });

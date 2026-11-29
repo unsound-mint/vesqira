@@ -783,7 +783,8 @@ export function Shell({ account }: { account?: ReactNode } = {}) {
         {onPage ? null : (
           <>
             {rendererNote ? <Pill>{rendererNote}</Pill> : null}
-            <Pill tone={actDs ? flag.tone : "neutral"}>{actDs ? (viewer.view ? flag.text : "Reading layout") : cat.selectedCatalog ? cat.selectedCatalog.name : "No dataset"}</Pill>
+            {/* the timeline already states the channel's flag: say it once */}
+            {actDs && viewer.view && viewer.view.spectral !== null && timelineShown ? null : <Pill tone={actDs ? flag.tone : "neutral"}>{actDs ? (viewer.view ? flag.text : "Reading layout") : cat.selectedCatalog ? cat.selectedCatalog.name : "No dataset"}</Pill>}
           </>
         )}
       </footer>

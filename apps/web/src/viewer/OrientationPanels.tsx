@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Basis, BasisNote, Button, Select } from "../ui";
+import { Basis, Button, Select } from "../ui";
 import { TierBadge } from "../ui/TierBadge";
 import { isImage } from "../api/catalog";
 import { ruleOf } from "../api/declared";
@@ -39,6 +39,14 @@ export const QUANTITY_TEXT: Record<AngleQuantity, string> = {
   starlight_polarization: "Starlight polarization: parallel to B.",
   unspecified: "Unspecified: you do not know. The map is then refused for comparison with other datasets.",
 };
+/** The line under the frame selector: a whole sentence short enough for two lines. The complete statement sits in the section's one Basis. */
+const FRAME_LEAD: Record<AngleFrame, string> = {
+  pixel: "Pixel grid: counter-clockwise from the file’s first axis (+x), as stored.",
+  sky: FRAME_TEXT.sky,
+};
+const FRAME_UNRESOLVED = "The frame is unresolved: the file does not say which direction the angle is measured from, and Vesqira does not assume one. The map still displays; it cannot be aligned onto another grid until you declare it.";
+const QUANTITY_UNRESOLVED = "What the angle describes is unresolved: the file does not say, and Vesqira does not assume it. The map still displays and its own statistics work; it is refused for comparison with other datasets until you declare it.";
+const RELIABILITY_LISTING = "Only single-plane maps of this map’s size are listed; the server checks the sky grid, and the range is not assumed to be 0 to 1.";
 const QUANTITY_LABEL: Record<AngleQuantity, string> = {
   b_field: "B-field orientation",
   gradient: "Gradient",
@@ -128,7 +136,7 @@ export function InterpretationPanel({ v, dataset, datasets, runs, hostName, decl
             <option value="rad">Radians</option>
           </Select>
           {st && st.min !== null && st.max !== null ? (
-            <BasisNote text={`This plane’s values run from ${Number(st.min.toPrecision(6))} to ${Number(st.max.toPrecision(6))}; that is only a hint, Vesqira never infers the unit.`} />
+            <p className={s.help}>{`Values run from ${Number(st.min.toPrecision(6))} to ${Number(st.max.toPrecision(6))}; only a hint, Vesqira never infers the unit.`}</p>
           ) : null}
           <Select label="Reliability map (optional)" value={rel} onChange={(e) => setRel(e.target.value)}>
             <option value="">None</option>
@@ -152,18 +160,18 @@ export function InterpretationPanel({ v, dataset, datasets, runs, hostName, decl
               <Button type="button" onClick={() => setRel(String(suggestion.id))}>Use it</Button>
             </p>
           ) : null}
-          <BasisNote text="Only single-plane maps of this map’s size are listed; the server checks the sky grid, and the range is not assumed to be 0 to 1." />
+          <p className={s.help}>Only single-plane maps of this map’s size are listed.</p>
           <Select label="Angle frame" value={frame} onChange={(e) => setFrame(e.target.value as "" | AngleFrame)}>
             <option value="">Not declared</option>
             <option value="pixel">Pixel grid (counter-clockwise from +x)</option>
             <option value="sky">Sky (east of north)</option>
           </Select>
-          <BasisNote text={frame ? FRAME_TEXT[frame] : "The frame is unresolved: the file does not say which direction the angle is measured from, and Vesqira does not assume one. The map still displays; it cannot be aligned onto another grid until you declare it."} />
+          <p className={s.help}>{frame ? FRAME_LEAD[frame] : "The frame is unresolved; Vesqira does not assume one."}</p>
           <Select label="What the angle is" value={quantity} onChange={(e) => setQuantity(e.target.value as "" | AngleQuantity)}>
             <option value="">Not declared</option>
             {(Object.keys(QUANTITY_LABEL) as AngleQuantity[]).map((q) => <option key={q} value={q}>{QUANTITY_LABEL[q]}</option>)}
           </Select>
-          <BasisNote text={quantity ? QUANTITY_TEXT[quantity] : "What the angle describes is unresolved: the file does not say, and Vesqira does not assume it. The map still displays and its own statistics work; it is refused for comparison with other datasets until you declare it."} />
+          <p className={s.help}>{quantity ? QUANTITY_TEXT[quantity] : "What the angle describes is unresolved; Vesqira does not assume it."}</p>
         </>
       ) : null}
       <Button type="button" variant="primary" disabled={busy || (kind === "axial" && unit === "")} onClick={apply}>{kind === "scalar" ? "Use as scalar" : "Declare axial"}</Button>
@@ -171,11 +179,19 @@ export function InterpretationPanel({ v, dataset, datasets, runs, hostName, decl
       {cur?.stale ? <p role="alert" className={s.warn}>The file changed since you declared it. Declare it again to confirm the unit still applies.</p> : null}
       <FileDeclaration dataset={dataset} busy={busy} onAdopt={async () => { setBusy(true); setMsg(await declare(dataset.id, { kind: "axial_orientation", fromFile: true })); setBusy(false); }} />
       <Basis summary={cur ? (isFileHeader(cur.declaredBy) ? `Declared by the file’s own header as axial orientation in ${cur.unit === "deg" ? "degrees" : "radians"}.` : cur.declaredBy === "user" ? `Declared by you as axial orientation in ${cur.unit === "deg" ? "degrees" : "radians"}.` : ruleOf(cur.declaredBy) !== null ? `Declared by your rule ${ruleOf(cur.declaredBy)} as axial orientation in ${cur.unit === "deg" ? "degrees" : "radians"}; not from the file.` : `Proposed by ${cur.declaredBy === "vgt-run-adapter" ? "the run import" : "the analysis that made this map"} as axial orientation in ${cur.unit === "deg" ? "degrees" : "radians"}; not from the file.`) : "Not declared: shown as an ordinary scalar map."}>
+        {kind === "axial" ? (
+          <>
+            <p>{RELIABILITY_LISTING}</p>
+            <p>{frame ? FRAME_TEXT[frame] : FRAME_UNRESOLVED}</p>
+            <p>{quantity ? QUANTITY_TEXT[quantity] : QUANTITY_UNRESOLVED}</p>
+          </>
+        ) : null}
         <p>
           {cur && isFileHeader(cur.declaredBy) ? `Read from the file’s own header by the orientation profile ${profileOf(cur.declaredBy)}; choose above and apply to replace it with your own declaration. ` : cur && ruleOf(cur.declaredBy) !== null ? `Declared by your import rule ${ruleOf(cur.declaredBy)}, not by you and not by the file. Choose above and apply to make it your own. ` : cur && cur.declaredBy !== "user" && !isFileHeader(cur.declaredBy) ? `Proposed by ${cur.declaredBy === "vgt-run-adapter" ? `the run import (${cur.declaredBy})` : `the analysis that made this map (${cur.declaredBy})`}. Choose above and apply to override. ` : ""}Kept with the catalog; the file is never changed.{cur && isFileHeader(cur.declaredBy) ? "" : " The file does not declare the unit, the frame or what the angle is."}
         </p>
         {cur ? <p>{declarationNote(cur)}</p> : null}
         {cur ? <p>How far this is established: <TierBadge tier={cur.tier} mappingVersion={cur.mappingVersion} rule={cur.declaredBy === "user" ? null : cur.declaredBy} /></p> : null}
+        {dataset.orientationHeader && dataset.orientationHeader.params.length > 0 ? <FileKeywords header={dataset.orientationHeader} /> : null}
       </Basis>
     </div>
   );
@@ -214,12 +230,16 @@ export function FileDeclaration({ dataset, busy, onAdopt }: { dataset: Dataset; 
         </p>
       ) : null}
       {h.notes.map((n) => <p key={n} className={s.note}>{n}.</p>)}
-      {h.params.length > 0 ? (
-        <Basis summary={`VGT keywords in the file${h.product ? ` (${h.product})` : ""}: ${h.params.length} declared`}>
-          <p>Declared by the file’s header; nothing here is verified.</p>
-          <dl>{h.params.map((p) => <div key={p.key}><dt className="mono">{p.key}</dt><dd>{p.value}</dd></div>)}</dl>
-        </Basis>
-      ) : null}
+    </div>
+  );
+}
+
+/** The VGT keywords a file's header declares, listed inside the section's one Basis. Nothing here is verified. */
+function FileKeywords({ header: h }: { header: NonNullable<Dataset["orientationHeader"]> }) {
+  return (
+    <div>
+      <p>{`VGT keywords in the file${h.product ? ` (${h.product})` : ""}: ${h.params.length} declared. Declared by the file’s header; nothing here is verified.`}</p>
+      <dl>{h.params.map((p) => <div key={p.key}><dt className="mono">{p.key}</dt><dd>{p.value}</dd></div>)}</dl>
     </div>
   );
 }
@@ -283,20 +303,22 @@ export function OrientationStats({ v }: { v: Viewer }) {
     <div className={s.wrap}>
       <p className={s.note}>{v.region ? `Region: ${a.pixels.toLocaleString("en-US")} pixels` : `Whole map: ${a.pixels.toLocaleString("en-US")} pixels`}. {a.angles_excluded.toLocaleString("en-US")} without a value are excluded.</p>
       <dl className={s.facts}>
-        <Row label="Mean orientation" a={a.unweighted} />
+        <div className={s.group}>
+          <Row label="Mean orientation" a={a.unweighted} />
+        </div>
+        {a.weighted ? (
+          <div className={s.group}>
+            <Row label="Weighted by reliability" a={a.weighted} pixelsLabel="Pixels (incl. zero weight)" />
+            <dt>Unknown weight</dt>
+            <dd className="mono">{a.weighted.unknown_weight_excluded.toLocaleString("en-US")} excluded</dd>
+          </div>
+        ) : null}
       </dl>
-      {a.weighted ? (
-        <dl className={s.facts}>
-          <Row label="Weighted by reliability" a={a.weighted} pixelsLabel="Pixels (incl. zero weight)" />
-          <dt>Unknown weight</dt>
-          <dd className="mono">{a.weighted.unknown_weight_excluded.toLocaleString("en-US")} excluded</dd>
-        </dl>
-      ) : null}
       {a.values_fit_radians ? <p role="status" className={s.warn}>Every value lies within 0 to π (3.14159). If these are radians, the declared unit (degrees) is wrong and the statistics above are not valid.</p> : null}
       {a.outside_zero_to_180 > 0 ? <p role="status" className={s.warn}>{a.outside_zero_to_180.toLocaleString("en-US")} values lie outside 0 to 180° in the declared unit; they are wrapped modulo 180° (a −90° to 90° convention is equivalent). If that is not expected, check the unit.</p> : null}
       {v.interp.reliabilityId === null ? <p className={s.note}>Reliability: no map declared, so every pixel counts equally.</p> : null}
-      <Basis summary="Doubled-angle method: 0° and 180° are the same orientation, so no arithmetic mean of angles is used.">
-        <p>Doubled-angle method (astropy circular statistics). R near 1 means well aligned; below 1e-6 the orientations cancel and no mean exists. Zero reliability is a value and keeps its pixel with no weight; unknown reliability excludes it.</p>
+      <Basis tone="quiet" summary="Doubled-angle method: 0° and 180° are the same orientation.">
+        <p>Doubled-angle method (astropy circular statistics): no arithmetic mean of angles is used. R near 1 means well aligned; below 1e-6 the orientations cancel and no mean exists. Zero reliability is a value and keeps its pixel with no weight; unknown reliability excludes it.</p>
       </Basis>
     </div>
   );
