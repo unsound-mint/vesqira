@@ -133,11 +133,12 @@
   margin-left: auto;
 }
 
-/* a figure is a thumbnail beside its words, with no card around them (design-system.md, rule 2); the thumbnail's left edge is the page's.
+/* a figure beside its words, with no card around them (design-system.md, rule 2); the figure's left edge is the page's. The figure is
+   the board's content, so it keeps a readable width (360px; 180px made its caption and colour bar unreadable).
    The small padding is room for focus rings, which the scrolling box would otherwise clip. */
 .card {
   display: grid;
-  grid-template-columns: minmax(0, 180px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
   gap: var(--sp-4);
   min-height: 0;
   padding: var(--sp-1) var(--sp-1) var(--sp-1) 0;
@@ -162,10 +163,17 @@
 .img {
   display: block;
   width: 100%;
-  max-width: 180px;
+  max-width: 360px;
   height: auto;
   border-radius: var(--r-md);
   background: var(--canvas);
+}
+
+/* stacked, the figure takes the panel's width */
+@container cell (max-width: 560px) {
+  .img {
+    max-width: 100%;
+  }
 }
 
 .meta {
