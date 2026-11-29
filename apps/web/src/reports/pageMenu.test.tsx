@@ -17,8 +17,9 @@ function setup(v: ReportView = view()) {
   return on;
 }
 const open = async (user: ReturnType<typeof userEvent.setup>) => {
-  // the trigger is a disabled placeholder until the lazy menu has loaded
-  await waitFor(() => expect(screen.getByRole("button", { name: "More for this page" })).toBeEnabled());
+  // the trigger is a disabled placeholder until the lazy menu has loaded; the first test in the file pays for importing React
+  // Aria, which takes longer than waitFor's default second when the machine is busy
+  await waitFor(() => expect(screen.getByRole("button", { name: "More for this page" })).toBeEnabled(), { timeout: 8000 });
   await user.click(screen.getByRole("button", { name: "More for this page" }));
   await screen.findByRole("menu");
 };
