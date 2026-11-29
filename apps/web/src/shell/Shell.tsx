@@ -191,20 +191,24 @@ export function Shell({ account }: { account?: ReactNode } = {}) {
     viewerB.dispatch({ type: "setLink", link: l });
   });
   useEffect(() => recordLink(), [linkKey, viewerA.scene?.base.datasetId, viewerB.scene?.base.datasetId]);
-  // where the hovered pixel of one pane is in the other: the same pixel on one grid, the worker's transform otherwise
-  const [outsideIn, setOutsideIn] = useState<PaneId | null>(null);
+  // where the hovered pixel of one pane is in the other: the same pixel on one grid, the worker's transform otherwise.
+  // The transform arrives on its own time, so the answer follows both the cursor and the map, not only the mouse event:
+  // a cursor resting on a pane before its transform is ready gets its marker once it is.
+  const [probe, setProbe] = useState<{ from: PaneId; p: Pixel | null } | null>(null);
+  const cursorLinked = group !== null && group.facets.cursor;
+  const gridLinked = group !== null && group.basis === "same-grid";
+  const mapAB = linkMap(skyAB);
+  const mapBA = linkMap(skyBA);
+  const mirrored = !cursorLinked || !probe || !probe.p || gridLinked ? null : mapPixel(probe.from === "a" ? mapAB : mapBA, probe.p);
+  const outsideIn: PaneId | null = probe && mirrored?.kind === "outside" ? (probe.from === "a" ? "b" : "a") : null;
+  const mirrorTo = probe ? (probe.from === "a" ? viewerB : viewerA).setMirror : null;
+  const mirrorAt = !probe ? null : gridLinked ? probe.p : mirrored?.kind === "inside" ? mirrored.at : null;
+  const [mx, my] = mirrorAt ? [mirrorAt.x, mirrorAt.y] : [null, null]; // by value: a recomputed object for the same pixel is no change
+  useEffect(() => {
+    if (cursorLinked && mirrorTo) mirrorTo(mx === null || my === null ? null : { x: mx, y: my }); // clearing on unlink is clearMirror's
+  }, [cursorLinked, mirrorTo, mx, my]);
   function mirror(from: PaneId, p: Pixel | null) {
-    if (!group || !group.facets.cursor) return;
-    const to: PaneId = from === "a" ? "b" : "a";
-    const dest = to === "a" ? viewerA : viewerB;
-    if (!p || group.basis === "same-grid") {
-      dest.setMirror(p);
-      setOutsideIn(null);
-      return;
-    }
-    const m = mapPixel(linkMap(from === "a" ? skyAB : skyBA), p);
-    dest.setMirror(m.kind === "inside" ? m.at : null);
-    setOutsideIn(m.kind === "outside" ? to : null);
+    if (cursorLinked) setProbe({ from, p });
   }
   const flag = flagState(viewer.view, viewer.plane);
   const activeSky = useB ? skyBA : skyAB;
@@ -314,7 +318,6 @@ export function Shell({ account }: { account?: ReactNode } = {}) {
     if (!links(group, "cursor")) {
       viewerA.setMirror(null);
       viewerB.setMirror(null);
-      setOutsideIn(null);
     }
   });
   useEffect(() => clearMirror(), [linked, group?.facets.cursor, group?.basis]);

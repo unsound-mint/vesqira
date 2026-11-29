@@ -4,7 +4,12 @@ import { EM } from "../catalog/format";
 
 const trim = (n: number, digits: number) => n.toLocaleString("en-US", { maximumFractionDigits: digits, useGrouping: false });
 
-/** A spectral world value in a readable unit. Display conversion only: m/s to km/s, Hz to MHz. */
+/** The unit spectralText writes a native spectral unit in (m/s as km/s, Hz as MHz: the same quantity, scaled); null when it keeps the unit. */
+export function spectralDisplayUnit(unit: string | null): string | null {
+  return unit === "m/s" ? "km/s" : unit === "Hz" ? "MHz" : null;
+}
+
+/** A spectral world value in a readable unit. Display conversion only: m/s to km/s, Hz to MHz (see spectralDisplayUnit). */
 export function spectralText(value: number | null, unit: string | null): string {
   if (value === null || !Number.isFinite(value)) return EM;
   if (unit === "m/s") return `${trim(value / 1000, 4)} km/s`;
