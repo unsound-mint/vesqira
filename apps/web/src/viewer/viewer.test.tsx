@@ -176,6 +176,11 @@ describe("channel timeline keyboard", () => {
     expect(seen).toEqual([21, 30, 10, 0, 63]);
   });
 
+  it("names the map whose channel the slider sets, so two maps on different channels are not confused", () => {
+    render(<ChannelTimeline v={{ ...viewer(40, () => {}), name: "hi_cube_coarser.fits" } as Viewer} />);
+    expect(screen.getByRole("slider", { name: "Channel of hi_cube_coarser.fits" })).toBeInTheDocument();
+  });
+
   it("lists flagged channels and says flagged data is kept", () => {
     render(<ChannelTimeline v={viewer(0, () => {})} />);
     expect(screen.getByText(/Flagged in the file: 11, 12/)).toBeInTheDocument();

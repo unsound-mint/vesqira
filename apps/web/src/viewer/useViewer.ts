@@ -430,7 +430,7 @@ export function useViewer(dataset: Dataset | null) {
   const pixelValue = pixelNumber;
 
   return {
-    virtual, scene, dispatch, dispatchFact, undo, redo, undoName, redoName, applyScene, datasetId, view, viewError, channel, setChannel, channels, plane, planeError, loading, shownChannel,
+    virtual, name: dataset?.name ?? null, scene, dispatch, dispatchFact, undo, redo, undoName, redoName, applyScene, datasetId, view, viewError, channel, setChannel, channels, plane, planeError, loading, shownChannel,
     zoom, setZoom, setCentre, colormap, setColormap, stretch, setStretch, range, setRange, customLimits, setCustomLimits, setScaleGroup,
     hover, setHover, mirror, setMirror, pinned, setPinned, picked, setPicked, probe, pixelValue, coord, coordError,
     conv, setConv, offers, convError, convertedNow: converted && converted.key === convKey ? converted.r : null,
