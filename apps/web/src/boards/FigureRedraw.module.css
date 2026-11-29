@@ -3,6 +3,19 @@
   gap: var(--sp-2);
 }
 
+/* compact: the triggers sit in the caller's wrapping row, and what they open (a check, an error, a picture) takes a whole line of it */
+.inline {
+  display: contents;
+}
+
+.inline > .box,
+.inline > .err,
+.inline > .note,
+.full {
+  flex: 0 0 100%;
+  order: 1; /* after every icon, wherever the component sits in the row */
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;

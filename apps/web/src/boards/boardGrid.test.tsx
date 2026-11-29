@@ -48,6 +48,13 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 const handle = (n: number) => screen.getByRole("button", { name: `Move or resize “Figure ${n}”` });
+// the layout commands live in the board's overflow menu, which loads on demand (its stand-in is disabled until then)
+async function openMenu() {
+  await waitFor(() => expect(screen.getByRole("button", { name: "More board actions" })).toBeEnabled());
+  await userEvent.click(screen.getByRole("button", { name: "More board actions" }));
+  await screen.findByRole("menu");
+}
+const choose = async (name: string) => { await openMenu(); await userEvent.click(await screen.findByRole("menuitem", { name })); };
 const places = () => panels.map((p) => p.layout);
 const live = () => screen.getAllByRole("status").map((e) => e.textContent).join(" | ");
 
@@ -58,7 +65,9 @@ describe("the board grid", () => {
     expect(handle(1)).toHaveTextContent("column 1, row 1 · 12 × 8");
     expect(handle(2)).toHaveTextContent("column 1, row 9 · 12 × 8");
     expect(screen.getAllByRole("button", { name: "Move up" })).toHaveLength(3); // the reading-order buttons are still there
-    expect(screen.queryByRole("button", { name: "Back to reading order" })).toBeNull();
+    await openMenu();
+    expect(screen.getByRole("menuitem", { name: "Arrange automatically" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Back to reading order" })).toBeNull();
     expect(posts).toEqual([]);
   });
 
@@ -69,7 +78,8 @@ describe("the board grid", () => {
     expect(handle(2)).toHaveTextContent("column 7, row 1 · 6 × 4");
     expect(handle(3)).toHaveTextContent("column 1, row 5 · 12 × 3");
     expect(screen.queryByRole("button", { name: "Move up" })).toBeNull(); // the grid, not the order, says where a panel is
-    expect(screen.getByRole("button", { name: "Back to reading order" })).toBeInTheDocument();
+    await openMenu();
+    expect(screen.getByRole("menuitem", { name: "Back to reading order" })).toBeInTheDocument();
   });
 
   it("resizes with Shift and the arrows, moves with the arrows, announces each result, and saves every panel's place once per change", async () => {
@@ -149,7 +159,7 @@ describe("the board grid", () => {
     ];
     render(<BoardsView />);
     await screen.findByText("Figure 1");
-    await userEvent.click(screen.getByRole("button", { name: "Arrange automatically" }));
+    await choose("Arrange automatically");
     await waitFor(() => expect(places()[3]).toEqual({ x: 6, y: 8, w: 6, h: 8 }));
     expect(places()[0]).toEqual({ x: 0, y: 0, w: 6, h: 8 });
     expect(live()).toContain("2 channels as columns and 2 methods (run kind) as rows");
@@ -159,7 +169,7 @@ describe("the board grid", () => {
   it("does not guess when the figures do not say which run made them: reading order, with the reason", async () => {
     render(<BoardsView />);
     await screen.findByText("Figure 1");
-    await userEvent.click(screen.getByRole("button", { name: "Arrange automatically" }));
+    await choose("Arrange automatically");
     await waitFor(() => expect(live()).toContain("Not enough is recorded to arrange by channel and method: 3 figures do not record a channel"));
     expect(live()).toContain("placed in reading order instead");
     expect(posts).toEqual([]); // reading order is what it already was: nothing to save
@@ -182,7 +192,7 @@ describe("the board grid", () => {
     panels = [{ id: 1, layout: { x: 6, y: 0, w: 6, h: 4 } }, { id: 2, layout: { x: 0, y: 0, w: 6, h: 4 } }];
     render(<BoardsView />);
     await screen.findByText("Figure 1");
-    await userEvent.click(screen.getByRole("button", { name: "Back to reading order" }));
+    await choose("Back to reading order");
     await waitFor(() => expect(places()).toEqual([null, null]));
     expect(screen.getAllByRole("button", { name: "Move up" })).toHaveLength(2);
     await act(async () => { fireEvent.keyDown(document.body, { key: "z", ctrlKey: true }); });

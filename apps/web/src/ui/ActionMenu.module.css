@@ -1,0 +1,91 @@
+/* the trigger is a ghost icon button (Button.module.css); it reads as pressed while its menu is open */
+.trigger[aria-expanded="true"] {
+  background: var(--fill);
+  color: var(--text);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.popover {
+  z-index: 60;
+  min-width: 220px;
+  max-width: calc(100vw - var(--sp-4));
+  padding: var(--sp-1);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg-2);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.menu {
+  display: grid;
+  outline: none;
+}
+
+.menu section {
+  display: grid;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--row);
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.item[data-focused] {
+  background: var(--fill-hover);
+}
+
+.item[data-focus-visible] {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.item[data-disabled] {
+  color: var(--text-3);
+  cursor: not-allowed;
+}
+
+/* the one destructive command: the error colour, and its label still says what it does */
+.danger {
+  color: var(--err);
+}
+
+/* a fixed 16px column, so labels line up whether or not an item has an icon or a tick */
+.icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-sm);
+  color: var(--text-2);
+}
+
+.danger .icon {
+  color: inherit;
+}
+
+.text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sep {
+  height: var(--bw);
+  margin: var(--sp-1) 0;
+  background: var(--line);
+}
