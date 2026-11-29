@@ -10,7 +10,7 @@ import { Histogram } from "./Histogram";
 import { useMaskedHistogram } from "./useMaskedHistogram";
 import type { Viewer } from "./useViewer";
 import { EM } from "../catalog/format";
-import { axialText, degrees, limitText, precisionNote, provenanceNote, spectralText, unitLabel, valueText } from "./format";
+import { axialText, degrees, limitText, precisionNote, provenanceNote, spectralDisplayUnit, spectralText, unitLabel, valueText } from "./format";
 import s from "./Panels.module.css";
 
 /** What the other map holds at the pixel the pointer maps to: the same pixel on one grid, `at` (from the worker's transform) otherwise. */
@@ -32,6 +32,7 @@ function ConversionControls({ v }: { v: Viewer }) {
   const { offers, conv, setConv } = v;
   if (!offers) return null;
   const spec = offers.spectral;
+  const shownAs = spectralDisplayUnit(spec?.native_unit ?? null); // the native axis row is written in a scaled unit (same quantity)
   const specTarget = spec?.targets.find((t) => t.unit === conv.spectral);
   const needsConvention = !!specTarget?.needs_convention;
   const reasons = (list: { reason: string | null; enabled: boolean }[]) => [...new Set(list.filter((t) => !t.enabled && t.reason).map((t) => t.reason as string))];
@@ -42,7 +43,12 @@ function ConversionControls({ v }: { v: Viewer }) {
   if (!spec && !offers.sky && !anyValue && !offers.value.reason) return null;
   return (
     <div className={s.convert}>
-      <p className={s.convertHead}><span className={s.convertTitle}>Also show as</span> (adds a row for each choice; the native rows above stay as the file gives them)</p>
+      <div className={s.convertHead}>
+        <span className={s.convertTitle}>Also show as</span>
+        <p className={s.help}>
+          Adds a row for each choice. Native rows keep the file’s unit and frame{shownAs ? `, except ${spec?.native_unit} is written as ${shownAs}` : ""}.
+        </p>
+      </div>
       {spec ? (
         <>
           <Select inline label="Spectral unit" value={conv.spectral} onChange={(e) => setConv({ ...conv, spectral: e.target.value })}>

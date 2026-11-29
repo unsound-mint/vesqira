@@ -63,6 +63,16 @@ describe("converted readout", () => {
     expect(screen.getByText(/the header has no complete beam/)).toBeInTheDocument();
   });
 
+  it("says exactly what stays native: the file's unit and frame, with m/s and Hz written as km/s and MHz", () => {
+    const withUnit = (unit: string): Conversions => ({ ...offers, spectral: { ...offers.spectral!, native_unit: unit } });
+    const { rerender } = render(<CoordinateReadout v={base({ offers: withUnit("m/s") })} />);
+    expect(screen.getByText("Adds a row for each choice. Native rows keep the file’s unit and frame, except m/s is written as km/s.")).toBeInTheDocument();
+    rerender(<CoordinateReadout v={base({ offers: withUnit("Hz") })} />);
+    expect(screen.getByText(/except Hz is written as MHz\.$/)).toBeInTheDocument();
+    rerender(<CoordinateReadout v={base({ offers: withUnit("um") })} />);
+    expect(screen.getByText("Adds a row for each choice. Native rows keep the file’s unit and frame.")).toBeInTheDocument();
+  });
+
   it("asks for the velocity convention only for a velocity of a frequency axis and labels it as the person's choice", async () => {
     const setConv = vi.fn();
     const withVelocity: Conversions = { ...offers, spectral: { ...offers.spectral!, rest: { value: 1.42e9, unit: "Hz", source: "RESTFRQ" }, targets: [{ unit: "km/s", kind: "vel", enabled: true, reason: null, needs_convention: true }] } };
