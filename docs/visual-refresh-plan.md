@@ -8,7 +8,7 @@ Branch `design/visual-language`. Heavy runs (`make e2e`, `make shots`, full vite
 |---|---|
 | Foundation: tokens, quiet default button, `--field-line`, token test, ADR 0075 | done |
 | `make shots` capture tool | done |
-| Board: one toolbar (picker as title, icon undo/redo, Present, Share primary, overflow menu), `ui/ActionMenu`, figure panel actions | in progress |
+| Board: one toolbar (picker as title, icon undo/redo, Present, Share primary, overflow menu), `ui/ActionMenu`, figure panel actions | merged into the branch |
 | Viewer header row (tabs, compare picker, undo/redo icons) and inspector (help text quiet, label column), chevron disclosures, status bar and rail fixes | in progress |
 | Before/after captures, e2e on fedora, design review, PR | to do |
 
