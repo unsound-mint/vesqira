@@ -20,30 +20,30 @@ type State =
 export function termTheme(): ITheme {
   const cs = getComputedStyle(document.documentElement);
   const v = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback;
-  const accent = v("--accent", "#3cc4e8");
+  const accent = v("--accent", "#6bccf1");
   return {
-    background: v("--bg-1", "#0f151c"),
-    foreground: v("--text", "#e7ecf2"),
+    background: v("--bg-1", "#0f1114"),
+    foreground: v("--text", "#edeff1"),
     cursor: accent,
-    cursorAccent: v("--bg-1", "#0f151c"),
-    selectionBackground: v("--accent-bg", "rgba(60,196,232,.14)"),
-    selectionInactiveBackground: v("--bg-3", "#1a242f"),
-    black: v("--bg-3", "#1a242f"),
+    cursorAccent: v("--bg-1", "#0f1114"),
+    selectionBackground: v("--accent-bg", "rgba(107,204,241,.13)"),
+    selectionInactiveBackground: v("--bg-3", "#1f2225"),
+    black: v("--bg-3", "#1f2225"),
     red: v("--err", "#ff7b7b"),
     green: v("--ok", "#4cc38a"),
     yellow: v("--warn", "#f0b04c"),
     blue: accent,
     magenta: v("--overlay-magenta", "#f07ad8"),
     cyan: accent,
-    white: v("--text-2", "#a7b3c1"),
-    brightBlack: v("--text-3", "#7f8c9b"),
+    white: v("--text-2", "#b4b8bc"),
+    brightBlack: v("--text-3", "#8e9398"),
     brightRed: v("--err", "#ff7b7b"),
     brightGreen: v("--ok", "#4cc38a"),
     brightYellow: v("--warn", "#f0b04c"),
-    brightBlue: v("--accent-hover", "#6fd6f0"),
+    brightBlue: v("--accent-hover", "#8edefe"),
     brightMagenta: v("--overlay-magenta", "#f07ad8"),
-    brightCyan: v("--accent-hover", "#6fd6f0"),
-    brightWhite: v("--text", "#e7ecf2"),
+    brightCyan: v("--accent-hover", "#8edefe"),
+    brightWhite: v("--text", "#edeff1"),
   };
 }
 

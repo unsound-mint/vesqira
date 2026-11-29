@@ -105,7 +105,7 @@
 .area {
   min-width: 0;
   padding: var(--sp-2) var(--sp-3);
-  border: var(--bw) solid var(--line-strong);
+  border: var(--bw) solid var(--field-line);
   border-radius: var(--r-md);
   background: var(--bg-2);
   color: var(--text);
@@ -157,7 +157,7 @@
   min-width: 0;
   height: var(--ctl-sm);
   padding: 0 var(--sp-3);
-  border: var(--bw) solid var(--line-strong);
+  border: var(--bw) solid var(--field-line);
   border-radius: var(--r-md);
   background: var(--bg-2);
   color: var(--text);

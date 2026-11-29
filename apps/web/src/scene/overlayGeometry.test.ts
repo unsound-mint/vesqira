@@ -203,9 +203,9 @@ describe("the overlay palette", () => {
     for (const [name, hex] of Object.entries(OVERLAY_COLORS)) expect(tokens).toContain(`--overlay-${name}:${hex};`);
   });
 
-  it("keeps the figure inks equal to the dark theme's tokens", () => {
+  it("keeps the figure inks equal to the canvas tokens, which no UI theme or palette change touches", () => {
     const dark = tokens.slice(0, tokens.indexOf("@media"));
-    for (const [token, hex] of Object.entries({ "--text": INK, "--text-2": INK2, "--bg-1": BG, "--line-strong": FRAME, "--canvas": HALO })) {
+    for (const [token, hex] of Object.entries({ "--canvas-text": INK, "--canvas-text-2": INK2, "--canvas-plate": BG, "--canvas-frame": FRAME, "--canvas": HALO })) {
       expect(dark).toContain(`${token}:${hex};`);
     }
     expect(FIGURE_STROKE.saved.color).toBe(INK2);

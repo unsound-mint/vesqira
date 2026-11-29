@@ -19,13 +19,13 @@
   color: var(--text);
   font: inherit;
   font-size: var(--text-sm);
-  font-weight: var(--w-strong);
+  font-weight: var(--w-medium);
   text-align: left;
   cursor: pointer;
 }
 
 .toggle:hover {
-  background: var(--bg-3);
+  background: var(--fill);
 }
 
 .chev,
