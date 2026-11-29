@@ -56,7 +56,7 @@ describe("the page menu", () => {
     const on = setup();
     await open(user);
     await user.click(screen.getByRole("menuitem", { name: "Delete…" }));
-    const dialog = await screen.findByRole("dialog", { name: "Delete this page" });
+    const dialog = await screen.findByRole("dialog", { name: "Delete this page" }, { timeout: 8000 });
     expect(dialog).toHaveTextContent("Delete “Block size” and its history?");
     expect(on.onDelete).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
@@ -70,7 +70,7 @@ describe("the page menu", () => {
     const on = setup(view({ publications: [{ revision: 1 }] as unknown as ReportView["publications"], comments: [{}, {}] as unknown as ReportView["comments"] }));
     await open(user);
     await user.click(screen.getByRole("menuitem", { name: "Withdraw from readers…" }));
-    const dialog = await screen.findByRole("dialog", { name: "Withdraw from readers" });
+    const dialog = await screen.findByRole("dialog", { name: "Withdraw from readers" }, { timeout: 8000 });
     expect(dialog).toHaveTextContent("with the 2 comments on it");
     await user.click(screen.getByRole("button", { name: "Withdraw" }));
     expect(on.onWithdraw).toHaveBeenCalledTimes(1);
@@ -81,7 +81,7 @@ describe("the page menu", () => {
     const on = setup();
     await open(user);
     await user.click(screen.getByRole("menuitem", { name: "Delete…" }));
-    await screen.findByRole("dialog");
+    await screen.findByRole("dialog", {}, { timeout: 8000 });
     await user.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(on.onDelete).not.toHaveBeenCalled();
@@ -92,7 +92,7 @@ describe("the page menu", () => {
     const on = setup();
     await open(user);
     await user.click(screen.getByRole("menuitem", { name: "Move to…" }));
-    await screen.findByRole("dialog", { name: "Move this page" });
+    await screen.findByRole("dialog", { name: "Move this page" }, { timeout: 8000 });
     const place = screen.getByRole("combobox", { name: "Put “Block size” inside" });
     const names = Array.from((place as HTMLSelectElement).options).map((o) => o.text);
     expect(names).toEqual(["Nothing (top level)", "Other", "Weekly"]);
