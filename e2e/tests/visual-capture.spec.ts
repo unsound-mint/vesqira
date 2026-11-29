@@ -48,7 +48,7 @@ async function settle(page: Page) {
 }
 
 /** One screen in both themes at the three sizes. `ready` re-checks what the screen must show after a resize or theme change. */
-async function shoot(page: Page, screen: string, ready: () => Promise<void> = async () => {}) {
+async function shoot(page: Page, screen: string, ready: () => Promise<void> = async () => {}, done: () => Promise<void> = async () => {}) {
   mkdirSync(outDir, { recursive: true });
   const panels = await openPanels(page);
   for (const vp of VIEWPORTS) {
@@ -62,6 +62,7 @@ async function shoot(page: Page, screen: string, ready: () => Promise<void> = as
   }
   await page.setViewportSize(DESKTOP);
   await page.emulateMedia({ colorScheme: "dark" });
+  await done(); // an open popover makes the rest of the page inert, so it closes before the panels are reopened
   await reopenPanels(page, panels);
 }
 
@@ -179,4 +180,17 @@ test("capture the key screens in both themes at three sizes", async ({ page, bro
   await page.getByRole("button", { name: "Reports", exact: true }).click();
   await expect(page.getByRole("button", { name: "New report" }).first()).toBeVisible();
   await shoot(page, "07-reports-empty", () => expect(page.getByRole("button", { name: "New report" }).first()).toBeVisible());
+
+  // 8. a report with the figure picker open (a resize may close the popover, so each shot reopens it)
+  await page.getByRole("button", { name: "New report" }).first().click();
+  const pickerOpen = async () => {
+    const search = page.getByRole("searchbox", { name: "Search figures" }); // the reports list has a search box of its own
+    if (await search.count()) return;
+    await page.getByRole("button", { name: "Figure", exact: true }).last().click();
+    await expect(search).toBeVisible({ timeout: 8000 });
+  };
+  await shoot(page, "08-reports-picker", pickerOpen, async () => {
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("searchbox", { name: "Search figures" })).toHaveCount(0);
+  });
 });

@@ -1,0 +1,107 @@
+/* the trigger is a quiet ghost button (Button.module.css); it reads as pressed while its list is open */
+.trigger {
+  gap: var(--sp-1);
+  padding: 0 var(--sp-2);
+  color: var(--text-3);
+  font-weight: var(--w-regular);
+}
+
+.trigger[aria-expanded="true"] {
+  background: var(--fill);
+  color: var(--text);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.popover {
+  z-index: 60;
+  display: grid;
+  gap: var(--sp-1);
+  width: min(420px, calc(100vw - var(--sp-4)));
+  padding: var(--sp-1);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg-2);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.search {
+  display: flex;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: var(--ctl-md);
+  padding: 0 var(--sp-2);
+  border: var(--bw) solid var(--field-line);
+  border-radius: var(--r-md);
+  background: var(--bg-1);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.list {
+  display: grid;
+  max-height: 280px;
+  overflow: auto;
+  outline: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--row);
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  outline: none;
+}
+
+.item[data-hovered] {
+  background: var(--fill);
+}
+
+/* the field keeps real focus and the arrow keys move this one, so it carries the mark a focused row has elsewhere */
+.item[data-focused],
+.item[data-focus-visible] {
+  background: var(--fill-hover);
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.detail {
+  flex: none;
+  color: var(--text-3);
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--sp-2);
+  color: var(--text-3);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
