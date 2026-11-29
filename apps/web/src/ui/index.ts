@@ -1,6 +1,6 @@
 export { AccessBadge } from "./AccessBadge";
 export { Basis, BasisNote, leadClause } from "./Basis";
-export { Button, IconButton, LinkButton } from "./Button";
+export { Button, IconButton, IconLink, LinkButton } from "./Button";
 export { ErrorReference } from "./ErrorReference";
 export { formatDay, formatWhen } from "./dates";
 export { formatDuration, parseTime, slurmLimitGloss } from "./duration";
