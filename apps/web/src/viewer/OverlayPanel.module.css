@@ -89,12 +89,12 @@ p.refused {
   flex: none;
 }
 
+/* no box around the form (design-system.md, rule 2): one hairline above it, as between the rows, and space */
 .form {
   display: grid;
   gap: var(--sp-2);
-  padding: var(--sp-2);
-  border: var(--bw) solid var(--line-strong);
-  border-radius: var(--r-md);
+  padding-top: var(--sp-3);
+  border-top: var(--bw) solid var(--line);
 }
 
 .fields {

@@ -23,10 +23,6 @@
 }
 
 .meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-1) var(--sp-2);
   margin: 0;
   color: var(--text-3);
   font-size: var(--text-sm);
@@ -91,11 +87,38 @@
   line-height: var(--lh-doc);
 }
 
-.noteBox {
+/* statements to the reader: text with a leading icon, no fill (rule 2). The lead word carries the weight. */
+.callout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--sp-2);
   margin: 0;
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--r-md);
-  background: var(--accent-bg);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+
+.callout strong {
+  color: var(--text);
+  font-weight: var(--w-medium);
+}
+
+.glyph {
+  display: inline-flex;
+  align-items: center;
+  height: var(--lh-sm);
+  color: var(--text-3);
+}
+
+/* warning colour only where the reader has to act: a replaced version means asking for the new link */
+.callout[data-tone="warn"] .glyph {
+  color: var(--warn);
+}
+
+/* the access statement keeps its badge, which says the label in words; the sentence beside it is plain text */
+.access {
+  margin: 0;
+  color: var(--text-2);
   font-size: var(--text-sm);
 }
 

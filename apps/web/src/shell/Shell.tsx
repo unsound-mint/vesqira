@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
-import { Columns3, FileText, LifeBuoy, FolderOpen, FolderPlus, LayoutGrid, Server, Table2, Terminal as TerminalIcon, PanelBottom, PanelLeft, PanelRight } from "lucide-react";
+import { Columns3, FileText, LifeBuoy, FolderOpen, FolderPlus, LayoutGrid, Server, Table2, Terminal as TerminalIcon, PanelBottom, PanelLeft, PanelRight, Menu } from "lucide-react";
 import { BoardsView } from "../boards/BoardsView";
 import { ReportsView } from "../reports/ReportsView";
 import { RunsView } from "../runs/RunsView";
@@ -57,6 +57,7 @@ import type { ImageDataset } from "../api/catalog";
 import { useCatalog } from "../catalog/useCatalog";
 import { CompareBar, ComparePicker, compatOf, linkState } from "../viewer/CompareBar";
 import { railItem } from "./rail";
+import { RailButton, useRailMenu } from "./Rail";
 import type { Mode } from "./rail";
 import { getRendererNote, subscribeRendererNote } from "../viewer/glRenderer";
 import { CompareInspector } from "../viewer/CompareInspector";
@@ -86,9 +87,10 @@ import type { LinkPrefs, PaneId } from "../scene/link";
 import { useChannelLink, useSkyLink } from "../viewer/useLinkTransform";
 import { useLinkFollow } from "../viewer/useLinkFollow";
 import type { CompatState, LinkControls } from "../viewer/CompareBar";
-import { Button, IconButton, Pill, ResizeHandle, Section, getHostOffer, subscribeHostOffer } from "../ui";
+import { Button, Icon, IconButton, Pill, ResizeHandle, Section, getHostOffer, subscribeHostOffer } from "../ui";
 import { ErrorReferenceHost } from "./ErrorReferenceHost";
 import { LIMITS, useLayout } from "./useLayout";
+import b from "../ui/Button.module.css";
 import s from "./Shell.module.css";
 
 // Loaded when a file is first opened for editing: it brings Monaco (ADR 0029).
@@ -120,6 +122,7 @@ export function Shell({ account }: { account?: ReactNode } = {}) {
   const [terminal, setTerminal] = useState(false); // the server was started with --enable-terminal
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
+  const railMenu = useRailMenu();
   useEffect(() => {
     let live = true;
     void editorEnabled().then((on) => live && setEditor(on));
@@ -188,20 +191,24 @@ export function Shell({ account }: { account?: ReactNode } = {}) {
     viewerB.dispatch({ type: "setLink", link: l });
   });
   useEffect(() => recordLink(), [linkKey, viewerA.scene?.base.datasetId, viewerB.scene?.base.datasetId]);
-  // where the hovered pixel of one pane is in the other: the same pixel on one grid, the worker's transform otherwise
-  const [outsideIn, setOutsideIn] = useState<PaneId | null>(null);
+  // where the hovered pixel of one pane is in the other: the same pixel on one grid, the worker's transform otherwise.
+  // The transform arrives on its own time, so the answer follows both the cursor and the map, not only the mouse event:
+  // a cursor resting on a pane before its transform is ready gets its marker once it is.
+  const [probe, setProbe] = useState<{ from: PaneId; p: Pixel | null } | null>(null);
+  const cursorLinked = group !== null && group.facets.cursor;
+  const gridLinked = group !== null && group.basis === "same-grid";
+  const mapAB = linkMap(skyAB);
+  const mapBA = linkMap(skyBA);
+  const mirrored = !cursorLinked || !probe || !probe.p || gridLinked ? null : mapPixel(probe.from === "a" ? mapAB : mapBA, probe.p);
+  const outsideIn: PaneId | null = probe && mirrored?.kind === "outside" ? (probe.from === "a" ? "b" : "a") : null;
+  const mirrorTo = probe ? (probe.from === "a" ? viewerB : viewerA).setMirror : null;
+  const mirrorAt = !probe ? null : gridLinked ? probe.p : mirrored?.kind === "inside" ? mirrored.at : null;
+  const [mx, my] = mirrorAt ? [mirrorAt.x, mirrorAt.y] : [null, null]; // by value: a recomputed object for the same pixel is no change
+  useEffect(() => {
+    if (cursorLinked && mirrorTo) mirrorTo(mx === null || my === null ? null : { x: mx, y: my }); // clearing on unlink is clearMirror's
+  }, [cursorLinked, mirrorTo, mx, my]);
   function mirror(from: PaneId, p: Pixel | null) {
-    if (!group || !group.facets.cursor) return;
-    const to: PaneId = from === "a" ? "b" : "a";
-    const dest = to === "a" ? viewerA : viewerB;
-    if (!p || group.basis === "same-grid") {
-      dest.setMirror(p);
-      setOutsideIn(null);
-      return;
-    }
-    const m = mapPixel(linkMap(from === "a" ? skyAB : skyBA), p);
-    dest.setMirror(m.kind === "inside" ? m.at : null);
-    setOutsideIn(m.kind === "outside" ? to : null);
+    if (cursorLinked) setProbe({ from, p });
   }
   const flag = flagState(viewer.view, viewer.plane);
   const activeSky = useB ? skyBA : skyAB;
@@ -311,7 +318,6 @@ export function Shell({ account }: { account?: ReactNode } = {}) {
     if (!links(group, "cursor")) {
       viewerA.setMirror(null);
       viewerB.setMirror(null);
-      setOutsideIn(null);
     }
   });
   useEffect(() => clearMirror(), [linked, group?.facets.cursor, group?.basis]);
@@ -450,6 +456,11 @@ export function Shell({ account }: { account?: ReactNode } = {}) {
     <div className={s.shell} style={{ gridTemplateColumns: cols, gridTemplateRows: rows }}>
       <a className={s.skip} href="#main-content" onClick={(e) => { e.preventDefault(); document.getElementById("main-content")?.focus(); }}>{mode === "viewer" ? "Skip to the viewer" : "Skip to the page"}</a>
       <header className={s.title}>
+        {/* phone width only (CSS): the rail's surfaces as a list from this button, so the work surface keeps the rail's width */}
+        <button ref={railMenu.button} type="button" className={`${b.btn} ${b.ghost} ${s.surfaces}`} aria-expanded={railMenu.open} aria-controls="workbench-rail" onClick={railMenu.toggle}>
+          <Icon icon={Menu} />
+          <span className={s.vh}>Surfaces</span>
+        </button>
         <h1 className={s.name}>Vesqira</h1>
         <span className={s.crumb} title={project?.path}>{project ? `${project.name} · ${location(project, hostName)}` : "No project open"}</span>
         <span className={s.grow} />
@@ -465,18 +476,18 @@ export function Shell({ account }: { account?: ReactNode } = {}) {
       </header>
 
       {/* The rail says where you are: one button is pressed. The panel's own open/closed state is the status bar's "Toggle explorer". */}
-      <nav className={s.rail} aria-label="Workbench">
-        <IconButton icon={FolderPlus} label="Open project…" size="lg" pressed={here === "open"} onClick={() => setMode(mode === "open" ? "viewer" : "open")} />
-        <IconButton icon={FolderOpen} label="Explorer" size="lg" pressed={here === "explorer"} onClick={() => {
+      <nav ref={railMenu.nav} id="workbench-rail" className={`${s.rail} ${railMenu.open ? s.railOpen : ""}`} aria-label="Workbench" onClick={railMenu.close}>
+        <RailButton icon={FolderPlus} label="Open project…" pressed={here === "open"} onClick={() => setMode(mode === "open" ? "viewer" : "open")} />
+        <RailButton icon={FolderOpen} label="Explorer" pressed={here === "explorer"} onClick={() => {
           if (here === "explorer") toggle("sideOpen");
           else { setMode("viewer"); set("sideOpen", true); } // from a page: back to the viewer, with the explorer beside it
         }} />
-        <IconButton icon={LayoutGrid} label="Boards" size="lg" pressed={here === "boards"} onClick={() => setMode(mode === "boards" ? "viewer" : "boards")} />
-        <IconButton icon={Table2} label="Results table" size="lg" pressed={here === "runs"} onClick={() => setMode(mode === "runs" ? "viewer" : "runs")} />
-        <IconButton icon={Columns3} label="Compare a family of maps" size="lg" pressed={here === "family"} onClick={() => setMode(mode === "family" ? "viewer" : "family")} />
-        <IconButton icon={Server} label="Jobs" size="lg" pressed={here === "jobs"} onClick={() => setMode(mode === "jobs" ? "viewer" : "jobs")} />
-        <IconButton icon={FileText} label="Reports" size="lg" pressed={here === "reports"} onClick={() => setMode(mode === "reports" ? "viewer" : "reports")} />
-        {terminal ? <IconButton icon={TerminalIcon} label="Terminal" size="lg" pressed={here === "terminal"} onClick={() => setTerminalOpen(true)} /> : null}
+        <RailButton icon={LayoutGrid} label="Boards" pressed={here === "boards"} onClick={() => setMode(mode === "boards" ? "viewer" : "boards")} />
+        <RailButton icon={Table2} label="Results table" pressed={here === "runs"} onClick={() => setMode(mode === "runs" ? "viewer" : "runs")} />
+        <RailButton icon={Columns3} label="Compare a family of maps" pressed={here === "family"} onClick={() => setMode(mode === "family" ? "viewer" : "family")} />
+        <RailButton icon={Server} label="Jobs" pressed={here === "jobs"} onClick={() => setMode(mode === "jobs" ? "viewer" : "jobs")} />
+        <RailButton icon={FileText} label="Reports" pressed={here === "reports"} onClick={() => setMode(mode === "reports" ? "viewer" : "reports")} />
+        {terminal ? <RailButton icon={TerminalIcon} label="Terminal" pressed={here === "terminal"} onClick={() => setTerminalOpen(true)} /> : null}
       </nav>
 
       <aside className={s.side} aria-label="Explorer" hidden={!sideShown}>
@@ -809,9 +820,13 @@ function PaneHeader({ name, axial, active, onActivate, note = null }: { name: st
   return (
     <div className={s.paneHead}>
       <span className={s.paneName} title={name}>{name}</span>
-      <Pill>{axial ? "Axial orientation" : "Scalar"}</Pill>
+      <span className={s.paneNote}>{axial ? "Axial orientation" : "Scalar"}</span>
       {note ? <span className={s.paneNote} role="status">{note}</span> : null}
-      <button type="button" className={s.paneBtn} aria-pressed={active} onClick={onActivate}>{active ? "Inspector shows this map" : "Show in inspector"}</button>
+      {active ? (
+        <span className={s.paneNote}>Inspector shows this map</span>
+      ) : (
+        <button type="button" className={s.paneBtn} onClick={onActivate}>Show in inspector</button>
+      )}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useId, useRef } from "react";
 import type { PointerEvent } from "react";
 import type { PlaneStats, RegionShape } from "../api/planes";
 import { useHistogram } from "./useHistogram";
@@ -19,6 +19,7 @@ export type HistogramScope = { name: string; shape: RegionShape; width: number; 
 export function Histogram({ data, stats, limits, unit, onChange, scope = null, masked = null }: { data: Float32Array; stats: PlaneStats; limits: [number, number] | null; unit: string | null; onChange: (lo: number, hi: number) => void; scope?: HistogramScope | null; masked?: MaskedHistogram | null }) {
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<0 | 1 | null>(null);
+  const limitsId = useId();
   const { min, max } = stats;
   // With masks named the worker counts the region (it has the mask bytes); otherwise the plane in hand is counted here.
   const server = scope && masked ? masked : null;
@@ -102,9 +103,10 @@ export function Histogram({ data, stats, limits, unit, onChange, scope = null, m
       <p className={s.note}>Counts are drawn on a square-root scale. {fmt(nonfinite)} pixels with no value are not counted.{server ? " Masks chosen under Region apply to this count." : ""}</p>
       {sr?.masks ? <AppliedMasks masks={sr.masks} excluded={sr.excluded_by_mask} testId="histogram-masks" /> : null}
       {limits ? (
-        <div className={s.inputs}>
-          <label>Lower limit<input key={`lo${limits[0]}`} aria-label={`Lower limit${unit ? ` (${unit})` : ""}`} className={s.num} inputMode="decimal" defaultValue={limitNumber(limits[0])} onBlur={(e) => set(0, e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") set(0, e.currentTarget.value); }} /></label>
-          <label>Upper limit<input key={`hi${limits[1]}`} aria-label={`Upper limit${unit ? ` (${unit})` : ""}`} className={s.num} inputMode="decimal" defaultValue={limitNumber(limits[1])} onBlur={(e) => set(1, e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") set(1, e.currentTarget.value); }} /></label>
+        <div className={s.inputs} role="group" aria-labelledby={limitsId}>
+          <span id={limitsId} className={s.inputsLabel}>Limits</span>
+          <input key={`lo${limits[0]}`} aria-label={`Lower limit${unit ? ` (${unit})` : ""}`} className={s.num} inputMode="decimal" defaultValue={limitNumber(limits[0])} onBlur={(e) => set(0, e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") set(0, e.currentTarget.value); }} />
+          <input key={`hi${limits[1]}`} aria-label={`Upper limit${unit ? ` (${unit})` : ""}`} className={s.num} inputMode="decimal" defaultValue={limitNumber(limits[1])} onBlur={(e) => set(1, e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") set(1, e.currentTarget.value); }} />
         </div>
       ) : null}
     </div>

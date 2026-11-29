@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import type { CSSProperties } from "react";
-import { AccessBadge, Button, ErrorReference, Input, Pill, TextArea, formatWhen } from "../ui";
+import type { CSSProperties, ReactNode } from "react";
+import { History, Info, MessageCircleQuestion, Replace } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { AccessBadge, Button, ErrorReference, Icon, Input, TextArea, formatWhen } from "../ui";
 import { ApiError } from "../api/http";
 import { tierLine } from "../api/tier";
 import { RunLine } from "../boards/RunLine";
@@ -19,7 +21,16 @@ type Problem = { text: string; id?: string };
 const problem = (e: unknown, fallback: string): Problem => ({ text: e instanceof Error ? e.message : fallback, id: e instanceof ApiError ? e.requestId : undefined });
 const place = (r: Rect): CSSProperties => ({ "--col": `${r.x + 1} / span ${r.w}`, "--rows": `${r.y + 1} / span ${r.h}` } as CSSProperties);
 const Shown = ({ p }: { p: Problem }) => <>{p.text}{p.id ? <> <ErrorReference id={p.id} /></> : null}</>;
-const NAME_FIRST = "Add your name first: the field appears in a comment box once you start typing.";
+
+/** A statement to the reader, set as text with a leading icon and a bold lead word, not as a filled box (composition rule 2). */
+function Callout({ icon, lead, role, tone, children }: { icon: LucideIcon; lead?: string; role?: "note" | "status"; tone?: "warn"; children: ReactNode }) {
+  return (
+    <p role={role} className={s.callout} data-tone={tone}>
+      <span className={s.glyph}><Icon icon={icon} /></span>
+      <span>{lead ? <strong>{lead}</strong> : null}{lead ? " " : null}{children}</span>
+    </p>
+  );
+}
 
 /** The reviewer's name is asked when they first write something, not up front. Once it is known the field gives way to a
  * "Posting as" line with a way to change it. */
@@ -71,7 +82,6 @@ export function ReviewPage({ token }: { token: string }) {
   }
 
   async function reply(parentId: number, body: string) {
-    if (!author.trim()) throw new Error(NAME_FIRST);
     const c = await addReviewComment(token, { parentId, author: author.trim(), body });
     setRv((cur) => (cur ? { ...cur, comments: [...cur.comments, c] } : cur));
     remember();
@@ -106,29 +116,27 @@ export function ReviewPage({ token }: { token: string }) {
       <header className={s.head}>
         <h1 className={s.h1}>{snap.boardTitle}</h1>
         <p className={s.meta}>
-          {snap.label ? <span>{snap.label}</span> : null}
-          <Pill>Frozen {formatWhen(snap.createdAt)}</Pill>
-          <Pill>Valid until {new Date(snap.expiresAt).toLocaleDateString(undefined, { dateStyle: "medium" })}</Pill>
+          {[snap.label, `Frozen ${formatWhen(snap.createdAt)}`, `Valid until ${new Date(snap.expiresAt).toLocaleDateString(undefined, { dateStyle: "medium" })}`].filter(Boolean).join(" · ")}
         </p>
         <p className={s.note}>You see published previews only: not the data, file paths or any credential.</p>
         {snap.access ? (
-          <p role="note" className={s.noteBox}>
+          <p role="note" className={s.access}>
             <AccessBadge label={snap.access} /> The author marked the data shown here as {snap.access === "unreleased" ? "unreleased" : "for the collaboration only"}. Do not share or cite what you see here outside that agreement.
           </p>
         ) : null}
       </header>
-      {since > 0 && rv.comments.some((c) => c.fromOwner && new Date(c.createdAt).getTime() > since) ? <p role="status" className={s.noteBox}><strong>Since your last visit:</strong> the author has replied. New replies are marked.</p> : null}
-      {rv.superseded ? <p role="status" className={s.noteBox}><strong>The author has replaced this version.</strong> {rv.superseded.reason} Ask for the new link; this one stays readable.</p> : null}
+      {since > 0 && rv.comments.some((c) => c.fromOwner && new Date(c.createdAt).getTime() > since) ? <Callout icon={History} role="status" lead="Since your last visit:">the author has replied. New replies are marked.</Callout> : null}
+      {rv.superseded ? <Callout icon={Replace} role="status" tone="warn" lead="The author has replaced this version.">{rv.superseded.reason} Ask for the new link; this one stays readable.</Callout> : null}
       {round && delta ? <ChangedSince round={round.number} since={delta} previous={rv.previous} /> : null}
-      {snap.question ? <p className={s.noteBox}><strong>What the author asks you to look at:</strong> {snap.question}</p> : null}
+      {snap.question ? <Callout icon={MessageCircleQuestion} lead="What the author asks you to look at:">{snap.question}</Callout> : null}
       {msg ? <p role="alert" className={s.err}><Shown p={msg} /></p> : null}
       {/* the author's saved layout, read-only: the same columns and reading order; rows size to their content here */}
       <div className={s.board} data-arranged={snap.items.some((x) => x.layout) || undefined}>
       {placed(snap.items).map(({ item: it, rect }, n) => it.kind === "job" ? (
         <article key={`job-${n}`} className={s.fig} style={place(rect)} aria-label={`Run ${it.title}`}>
           <h2 className={s.h2}>Run {it.title}</h2>
-          <p className={s.noteBox}>Run {it.title}: {it.state} when this snapshot was published ({new Date(it.at).toLocaleString()}). Its result was not on the board then and this page will not change.</p>
-          {it.note ? <p className={s.noteBox}><strong>Note from the author:</strong> {it.note}</p> : null}
+          <Callout icon={Info}>Run {it.title}: {it.state} when this snapshot was published ({new Date(it.at).toLocaleString()}). Its result was not on the board then and this page will not change.</Callout>
+          {it.note ? <Callout icon={Info} lead="Note from the author:">{it.note}</Callout> : null}
         </article>
       ) : (
         <article key={it.revision} className={s.fig} style={place(rect)}>
@@ -147,7 +155,7 @@ export function ReviewPage({ token }: { token: string }) {
             onDraft={(a) => setDraftAnchor({ ...draftAnchors, [it.revision]: a })}
           />
           {it.caption ? <p className={s.cap}>{it.caption}</p> : null}
-          {it.note ? <p className={s.noteBox}><strong>Note from the author:</strong> {it.note}</p> : null}
+          {it.note ? <Callout icon={Info} lead="Note from the author:">{it.note}</Callout> : null}
           <details className={s.det} open={it.provenance.sky ? true : undefined}>
             <summary>Where this came from and what it does not show</summary>
             {it.provenance.run ? <RunLine run={it.provenance.run} /> : null}
@@ -160,7 +168,7 @@ export function ReviewPage({ token }: { token: string }) {
           </details>
           <CarriedThreads comments={(delta?.carried ?? []).filter((c) => c.figureRevision === it.revision)} title={it.title} />
           <section aria-label={`Comments on ${it.title}`} className={s.comments}>
-            <Threads comments={byFigure(it.revision)} onReply={reply} isNew={(c) => c.fromOwner && since > 0 && new Date(c.createdAt).getTime() > since} />
+            <Threads comments={byFigure(it.revision)} onReply={reply} replyIdentity={{ ready: author.trim() !== "", field: <Identity name={author} asking={asking} onName={setAuthor} onChange={() => setAsking(true)} verb="Posting" /> }} isNew={(c) => c.fromOwner && since > 0 && new Date(c.createdAt).getTime() > since} />
             <TextArea label="Comment" rows={3} maxLength={4000} value={drafts[it.revision] ?? ""} onChange={(e) => setDrafts({ ...drafts, [it.revision]: e.target.value })} />
             {(drafts[it.revision] ?? "").trim() ? <Identity name={author} asking={asking} onName={setAuthor} onChange={() => setAsking(true)} verb="Posting" /> : null}
             <div className={s.row}>

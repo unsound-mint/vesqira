@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, openShareForm, test } from "../fixtures";
+import { expect, openRailMenu, openShareForm, test } from "../fixtures";
 import type { Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
@@ -360,6 +360,7 @@ test("the workbench is usable in the light theme and at phone width", async ({ b
     await expectNoAxeViolations(page);
 
     // presenting the board from the first test: a modal that fits the screen, passes axe, and gives focus back
+    await openRailMenu(page); // at phone width the rail is a list behind "Surfaces"
     await page.getByRole("button", { name: "Boards", exact: true }).click();
     await expect(page.getByRole("heading", { name: "H I peak at 8 km/s" })).toBeVisible();
     const opener = page.getByRole("button", { name: "Present" });

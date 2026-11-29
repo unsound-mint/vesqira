@@ -64,13 +64,14 @@ describe("review page", () => {
     expect(screen.getByLabelText(/Your name/)).toHaveValue("Dr. X");
   });
 
-  it("shows one title with the frozen state and the valid-until date as chips", async () => {
+  it("shows one title and one quiet meta line with the label, the frozen time and the valid-until date, as plain text", async () => {
     mockFetch({ "/review-api/tok": () => ({ body: review }) });
     render(<ReviewPage token="tok" />);
     await screen.findByRole("heading", { name: "Group meeting" });
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getByText(/^Frozen /)).toBeInTheDocument();
-    expect(screen.getByText(/^Valid until /)).toBeInTheDocument();
+    const meta = screen.getByText(/^v1 · Frozen .+ · Valid until /);
+    expect(meta.tagName).toBe("P");
+    expect(meta.children).toHaveLength(0); // no chip elements inside it
   });
 
   it("shows the author's saved layout read-only: panels in reading order, placed by their columns, with no way to move them", async () => {
@@ -98,7 +99,7 @@ describe("review page", () => {
     mockFetch({ "/review-api/tok": () => ({ body: labelled }) });
     render(<ReviewPage token="tok" />);
     await screen.findByRole("heading", { name: "Group meeting" });
-    expect(screen.getByRole("note")).toHaveTextContent("Unreleased");
+    expect(screen.getByRole("note")).toHaveTextContent("Unreleased"); // the badge stays: the label is stated in words
     expect(screen.getByRole("note")).toHaveTextContent(/marked the data shown here as unreleased/);
     expect(screen.getAllByText("Unreleased").length).toBeGreaterThan(1); // the board's and the figure's
   });
@@ -244,8 +245,7 @@ describe("review request", () => {
     mockFetch({ "/review-api/tok": () => ({ body: { ...review, snapshot: { ...review.snapshot, question: "Is the edge real?" }, superseded: { reason: "Colour bar rescaled.", at: "2026-11-05T00:00:00Z" } } }) });
     render(<ReviewPage token="tok" />);
     expect(await screen.findByText("Is the edge real?")).toBeInTheDocument();
-    expect(screen.getByText(/The author has replaced this version/)).toBeInTheDocument();
-    expect(screen.getByText(/Colour bar rescaled/)).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/The author has replaced this version.*Colour bar rescaled.*Ask for the new link; this one stays readable/);
   });
 
   it("sends an outcome that is about the review, not about any run", async () => {
@@ -283,14 +283,38 @@ describe("what is new since the last visit", () => {
     expect(screen.getByText(/Posting as/)).toHaveTextContent("Posting as Prof");
   });
 
-  it("refuses a reply without a name and says where to give it", async () => {
-    const calls = mockFetch({ "/review-api/tok": () => ({ body: { ...review, comments: [root] } }) });
+  it("asks for the name under a reply typed before any comment, holds the reply until it is given, and remembers it after the send", async () => {
+    const calls = mockFetch({
+      "/review-api/tok/comments": (init) => {
+        const b = JSON.parse(String(init!.body));
+        return { status: 201, body: { id: 21, figureRevision: "r1", parentId: b.parentId, author: b.author, fromOwner: false, body: b.body, createdAt: "2026-11-04T13:00:00Z" } };
+      },
+      "/review-api/tok": () => ({ body: { ...review, comments: [root] } }),
+    });
+    render(<ReviewPage token="tok" />);
+    await screen.findByText("What is this?");
+    expect(screen.queryByLabelText(/Your name/)).toBeNull(); // not before the reviewer starts writing
+    await userEvent.type(screen.getByLabelText("Reply to Prof"), "Thanks");
+    expect(screen.getByLabelText(/Your name/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reply" })).toBeDisabled();
+    await userEvent.type(screen.getByLabelText(/Your name/), "Dr. Y");
+    await userEvent.click(screen.getByRole("button", { name: "Reply" }));
+    await waitFor(() => expect(screen.getByText("Thanks")).toBeInTheDocument());
+    expect(JSON.parse(String(calls.find((c) => c.init?.method === "POST")!.init!.body))).toEqual({ parentId: 7, author: "Dr. Y", body: "Thanks" });
+    expect(localStorage.getItem("vesqira.reviewer.name")).toBe("Dr. Y");
+    await userEvent.type(screen.getByLabelText("Reply to Prof"), "Again");
+    expect(screen.getByText(/Posting as/)).toHaveTextContent("Posting as Dr. Y"); // known now: a line with a way to change it
+    expect(screen.queryByLabelText(/Your name/)).toBeNull();
+  });
+
+  it("does not ask for a name under a reply once one is remembered", async () => {
+    localStorage.setItem("vesqira.reviewer.name", "Prof");
+    mockFetch({ "/review-api/tok": () => ({ body: { ...review, comments: [root] } }) });
     render(<ReviewPage token="tok" />);
     await screen.findByText("What is this?");
     await userEvent.type(screen.getByLabelText("Reply to Prof"), "Thanks");
-    await userEvent.click(screen.getByRole("button", { name: "Reply" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Add your name first");
-    expect(calls.some((c) => c.init?.method === "POST")).toBe(false);
+    expect(screen.queryByLabelText(/Your name/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Reply" })).toBeEnabled();
   });
 
   it("shows nothing as new on a first visit", async () => {
