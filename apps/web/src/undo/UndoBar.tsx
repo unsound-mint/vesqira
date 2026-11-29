@@ -22,7 +22,7 @@ export function UndoBar({ surface, undoName, redoName, busy = false, error = nul
   const undoLabel = undoName ? `Undo: ${undoName}` : "Undo";
   const redoLabel = redoName ? `Redo: ${redoName}` : "Redo";
   return (
-    <div className={s.bar} role="group" aria-label={`Undo and redo for the ${surface}`}>
+    <div className={iconOnly ? `${s.bar} ${s.icons}` : s.bar} role="group" aria-label={`Undo and redo for the ${surface}`}>
       {iconOnly ? (
         <>
           <Button variant="ghost" className={s.iconBtn} icon={Undo2} disabled={!undoName || busy} onClick={onUndo} title={`${undoLabel} (Ctrl+Z)`}><span className={s.sr}>{undoLabel}</span></Button>

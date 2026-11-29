@@ -168,6 +168,7 @@
 
 .stageWrap {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   width: 100%;
   height: 100%;
@@ -200,6 +201,7 @@
   color: var(--text-2);
   font: inherit;
   font-size: var(--text-sm);
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -340,7 +342,8 @@
 
   /* tabs, picker and the two undo icons share 318px: tighter tabs leave the picker room for "Nothing" */
   .canvasHead {
-    gap: var(--sp-2);
+    gap: var(--sp-1);
+    padding: 0 var(--sp-2);
   }
 
   .stageTab {

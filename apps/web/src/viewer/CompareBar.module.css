@@ -9,11 +9,21 @@
 /* below phone width the prefix goes (the select keeps "Compare with" as its accessible name) so the row still fits */
 @media (width <= 560px) {
   .picker {
-    max-width: calc(var(--sp-10) * 4);
+    flex-shrink: 1;
+    min-width: 0;
+    max-width: calc(var(--sp-10) * 3);
   }
 
   .picker > div {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* a long dataset name shortens inside the select instead of pushing the undo icons off the row */
+  .picker > div > div,
+  .picker select {
+    min-width: 0;
+    width: 100%;
+    text-overflow: ellipsis;
   }
 
   .picker label {
@@ -42,7 +52,15 @@
   flex-wrap: wrap;
   gap: var(--sp-2);
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
   min-height: var(--ctl-sm);
+}
+
+/* a pill's statement (what is linked, what is not resampled) wraps rather than being cut off at a narrow width */
+.state > span {
+  max-width: 100%;
+  white-space: normal;
 }
 
 .why {

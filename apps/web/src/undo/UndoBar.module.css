@@ -11,6 +11,13 @@
   font-size: var(--text-sm);
 }
 
+/* icon-only bar: two squares that stay on one line (a toolbar row has no room to wrap) */
+.bar.icons {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: var(--sp-1);
+}
+
 /* icon-only: the same quiet square as an icon button; the words stay for assistive technology */
 .bar .iconBtn {
   position: relative;
