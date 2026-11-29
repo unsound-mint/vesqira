@@ -1,7 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
-import { GripVertical, LayoutGrid, RotateCcw } from "lucide-react";
-import { Button } from "../ui";
+import { GripVertical } from "lucide-react";
 import { setLayout } from "../undo/boardCommands";
 import type { Board, BoardItem } from "../api/boards";
 import { arrange, COLS, dragTarget, GAP_PX, hasStoredLayout, moveStep, readingOrder, resizeStep, resizeTarget, resolve, ROW_PX, sameLayout, sentence, settle } from "./layout";
@@ -10,17 +9,26 @@ import s from "./BoardGrid.module.css";
 
 const titleOf = (it: BoardItem) => (it.kind === "job" ? `Run ${it.job.name}` : it.figure.title);
 
+/** The grid's two layout commands for the board's overflow menu, which is the caller's: whether each applies now, and how to run it. */
+export type GridTools = { canArrange: boolean; arranged: boolean; arrange: () => void; reset: () => void };
+
+/** Below this width the grid stacks the panels in reading order (see the container query in BoardGrid.module.css) and has no layout to arrange. */
+const NARROW_PX = 560;
+
 /**
  * The researcher's board as a grid (ADR 0060): panels placed by column and row on 12 columns of fixed-height rows, snapped while
  * they are dragged or resized, never overlapping, compact. The layout is saved through the board's own undoable command; a board
  * nobody arranged is shown from its order and nothing is written until the first change. Every move and resize also works from
  * the keyboard, on the panel's handle. The panels' content is the caller's (`renderCard`), so the board screen keeps its own.
+ * "Arrange automatically" and "Back to reading order" are offered to the caller through `onTools` (they live in its menu); the
+ * note saying what an arrangement did stays here, above the panels.
  */
-export function BoardGrid({ board, onBoard, onChanged, onError, renderCard }: {
+export function BoardGrid({ board, onBoard, onChanged, onError, onTools, renderCard }: {
   board: Board;
   onBoard: (b: Board) => void;
   onChanged: () => void;
   onError: (message: string) => void;
+  onTools?: (tools: GridTools | null) => void;
   renderCard: (it: BoardItem, index: number) => ReactNode;
 }) {
   const items = board.items;
@@ -145,13 +153,30 @@ export function BoardGrid({ board, onBoard, onChanged, onError, renderCard }: {
   }
   const reset = () => { commit(resolve(items.map(() => null), items.map((it) => it.kind)), "reset layout", true); setNote("The panels are back in their original order, one per row. The layout is no longer saved with the board."); };
 
+  // The commands go to the caller's menu; the latest closures are reached through a ref so the menu's entries need not be re-announced on every render.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(true);
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const watch = new ResizeObserver(([e]) => setWide((e?.contentRect.width ?? NARROW_PX + 1) > NARROW_PX));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [none]);
+  const commands = useRef({ arrange: arrangeAutomatically, reset });
+  commands.current = { arrange: arrangeAutomatically, reset };
+  const canArrange = !none && wide && items.length >= 2;
+  const canReset = !none && wide && arranged;
+  useEffect(() => {
+    onTools?.({ canArrange, arranged: canReset, arrange: () => commands.current.arrange(), reset: () => commands.current.reset() });
+    return () => onTools?.(null);
+  }, [canArrange, canReset, onTools]);
+
   if (none) return null;
   const ordered = readingOrder(drag ? base : shown); // not while dragging: moving the dragged element in the page would drop its pointer capture
   return (
-    <div className={s.wrap}>
+    <div ref={wrapRef} className={s.wrap}>
       <div className={s.tools}>
-        <Button icon={LayoutGrid} onClick={arrangeAutomatically} disabled={items.length < 2}>Arrange automatically</Button>
-        {arranged ? <Button icon={RotateCcw} onClick={reset}>Back to reading order</Button> : null}
         <p id={hint} className={s.hint}>Drag a panel by its handle, or focus the handle and use the arrow keys to move it by one cell and Shift with the arrow keys to resize it. Ctrl+Z undoes a change.</p>
       </div>
       {note ? <p className={s.arranged} role="status">{note}</p> : null}
@@ -170,6 +195,7 @@ export function BoardGrid({ board, onBoard, onChanged, onError, renderCard }: {
                 className={s.handle}
                 aria-label={`Move or resize “${titleOf(it)}”`}
                 aria-describedby={hint}
+                title="Drag to move. Arrow keys move one cell, Shift with the arrow keys resizes."
                 onKeyDown={(e) => onKey(e, index)}
                 onBlur={(e) => { if (e.relatedTarget) refocus.current = null; }}
                 onPointerDown={(e) => begin(e, index, "move")}

@@ -1,14 +1,17 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, Download, Printer, Trash2 } from "lucide-react";
-import { AccessBadge, Button, Checkbox, IconButton, Input, LinkButton, Select } from "../ui";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import { Archive, ArchiveRestore, ArrowDown, ArrowUp, ChevronDown, Download, HardDriveDownload, LayoutGrid, MoreHorizontal, Plus, Printer, RotateCcw, Share2, Trash2 } from "lucide-react";
+import { AccessBadge, Button, Checkbox, Icon, IconButton, IconLink, Input, Select, formatWhen } from "../ui";
+import type { ActionMenuEntry } from "../ui/ActionMenu";
 import { addToBoard, createBoard, figurePreviewUrl, getBoard, listBoards, listSnapshots, publish, revokeSnapshot, snapshotComments, ownerReply, preflight, OUTCOME_TEXT } from "../api/boards";
 import { boardStack, moveItem, removeItem, resolveComment, setNote } from "../undo/boardCommands";
 import { useUndoStack } from "../undo/useUndoStack";
 import { useUndoKeys } from "../undo/keys";
-import { UndoBar } from "../undo/UndoBar";
+import { UndoBar, UndoNotice } from "../undo/UndoBar";
 import { Threads } from "./Threads";
 // loaded when someone presents: it brings the modal primitives (ADR 0033), which the rest of the app does not need
 const PresentView = lazy(() => import("./PresentView").then((m) => ({ default: m.PresentView })));
+// the overflow menu brings React Aria with it too, so the toolbar shows a disabled stand-in until it has loaded
+const ActionMenu = lazy(() => import("../ui/ActionMenu"));
 import { markSeen, readSeen } from "./seen";
 import { readBase, reviewLink, saveBase } from "./reviewBase";
 import { accessRefusal } from "../api/access";
@@ -25,11 +28,13 @@ import type { Run } from "../api/runs";
 import { SweepGrid } from "../sweeps/SweepGrid";
 import { defaultOutput, JobFrame, JobLines, jobIsActive, LiveResult } from "./JobPanel";
 import { EM } from "../catalog/format";
-import { EntryActions } from "../catalog/EntryActions";
-import { BoardOffline } from "../catalog/OfflineAction";
+import { useEntryActions } from "../catalog/EntryActions";
+import type { EntryChange } from "../catalog/EntryActions";
+import { BoardOfflineSheet } from "../catalog/OfflineAction";
 import { RunLine } from "./RunLine";
 import { BoardCompare } from "./BoardCompare";
 import { BoardGrid } from "./BoardGrid";
+import type { GridTools } from "./BoardGrid";
 import s from "./BoardsView.module.css";
 import { PushButton } from "../push/PushButton";
 import { ShareFigureButton } from "./ShareFigureButton";
@@ -72,6 +77,11 @@ export function BoardsView({ onCompare, newer }: { onCompare?: (datasetIdA: numb
   const [refusal, setRefusal] = useState<(AccessRefusal & { status: number }) | null>(null); // a publication refused for its access labels (ADR 0069)
   const [presenting, setPresenting] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
+  const [creating, setCreating] = useState(false); // the "New board" field is open
+  const [offline, setOffline] = useState(false); // the "Prepare for offline" sheet is open
+  const [tools, setTools] = useState<GridTools | null>(null); // the grid's layout commands, for the menu
+  const [snapsLoaded, setSnapsLoaded] = useState(false); // "Not shared yet" is only said once the list has been read
+  const shareRef = useRef<HTMLElement>(null);
   const [ticked, setTicked] = useState<number[]>([]); // item positions ticked for "what differs", oldest first; at most two
   const now = Date.now(); // elapsed times are as of the last render; the 30 s poll refreshes them
   const [seenAt, setSeenAt] = useState<Record<number, number>>({}); // when each snapshot was last opened, before this visit
@@ -126,7 +136,9 @@ export function BoardsView({ onCompare, newer }: { onCompare?: (datasetIdA: numb
   useEffect(() => {
     setLink(null);
     setTicked([]);
-    if (boardId !== null) listSnapshots(boardId).then(setSnaps).catch(() => setSnaps([]));
+    setOffline(false);
+    setSnapsLoaded(false);
+    if (boardId !== null) listSnapshots(boardId).then((l) => { setSnaps(l); setSnapsLoaded(true); }).catch(() => setSnaps([]));
     else setSnaps([]);
   }, [boardId]);
 
@@ -161,6 +173,7 @@ export function BoardsView({ onCompare, newer }: { onCompare?: (datasetIdA: numb
       saveBase(base);
       setLink(reviewLink(base, r.reviewPath));
       setSnaps(await listSnapshots(board.id));
+      setSnapsLoaded(true);
       setErr(null);
     } catch (e) {
       const ref = accessRefusal(e);
@@ -175,36 +188,107 @@ export function BoardsView({ onCompare, newer }: { onCompare?: (datasetIdA: numb
 
   const status = (sn: Snapshot) => (sn.revoked ? "Revoked" : new Date(sn.expiresAt) < new Date() ? "Expired" : "Active");
 
+  // Archive, Restore and Delete… for the open board: the commands are in the menu, what they say back is under the toolbar.
+  const entry = useEntryActions(board ? { kind: "boards", id: board.id, name: board.title, archived: board.archived === true } : null, async (c: EntryChange) => {
+    if (c === "deleted" || (c === "archived" && !showArchived)) setId(null);
+    await reload(c === "restored" && board ? board.id : null);
+  });
+
+  const hasItems = (board?.items.length ?? 0) > 0;
+  const createBoardNow = () => {
+    if (!name.trim()) return;
+    void createBoard(name.trim()).then((b) => { setName(""); setCreating(false); return reload(b.id); }).catch((x: Error) => setErr(x.message));
+  };
+  // The one loud action is sharing; the form it opens is the "Share for review" section below the panels.
+  const toShare = () => {
+    const el = shareRef.current;
+    if (!el) return;
+    const calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView?.({ behavior: calm ? "auto" : "smooth", block: "start" });
+    el.querySelector<HTMLElement>("input")?.focus({ preventScroll: true });
+  };
+  const menu: ActionMenuEntry[] = [
+    { id: "new", label: "New board…", icon: Plus, onAction: () => setCreating(true) },
+    ...(board ? [{ id: "offline", label: "Prepare for offline…", icon: HardDriveDownload, onAction: () => setOffline(true) }] : []),
+    ...(board && hasItems ? [
+      { id: "print", label: "Print or save as PDF", icon: Printer, href: `#/print/${board.id}`, target: "_blank", rel: "noopener noreferrer" },
+      { id: "arrange", label: "Arrange automatically", icon: LayoutGrid, disabled: !tools?.canArrange, onAction: () => tools?.arrange() },
+      ...(tools?.arranged ? [{ id: "reading-order", label: "Back to reading order", icon: RotateCcw, onAction: () => tools?.reset() }] : []),
+    ] : []),
+    "separator",
+    { id: "archived", label: "Show archived boards", checked: showArchived, onChange: setShowArchived },
+    ...(board ? [
+      "separator" as const,
+      board.archived === true
+        ? { id: "restore", label: entry.restoreLabel === "Undo" ? "Undo archive" : "Restore board", icon: ArchiveRestore, disabled: entry.busy, onAction: entry.restore }
+        : { id: "archive", label: "Archive", icon: Archive, disabled: entry.busy, onAction: entry.archive },
+      { id: "delete", label: "Delete…", icon: Trash2, danger: true, disabled: entry.busy, onAction: entry.askDelete },
+    ] : []),
+  ];
+  const figures = board ? board.items.filter((it) => it.kind !== "job").length : 0;
+  const runPanels = board ? board.items.length - figures : 0;
+  const edited = board && board.updatedAt && !Number.isNaN(Date.parse(board.updatedAt)) ? formatWhen(board.updatedAt) : null;
+  const activeShare = snaps.find((sn) => status(sn) === "Active" && !sn.supersededBy);
+  const sharedFact = !snapsLoaded ? null : snaps.length === 0 ? "Not shared yet" : activeShare ? `Shared for review, link valid until ${new Date(activeShare.expiresAt).toLocaleDateString()}` : "Shared before; no link is active now";
+  const pickerText = board ? `${board.title}${board.archived ? " (archived)" : ""}` : "No boards yet";
+
   return (
     <div className={s.root}>
       {/* the page's section heading, so the panel titles (h3) are not orphaned when the explorer and its h2 are hidden at phone width */}
       <h2 className={s.sr}>Boards</h2>
-      <div className={s.bar}>
-        <Select label="Board" value={id ?? ""} onChange={(e) => setId(Number(e.target.value))}>
-          {boards.length === 0 ? <option value="">No boards yet</option> : null}
-          {boards.map((b) => <option key={b.id} value={b.id}>{b.title}{b.archived ? " (archived)" : ""}</option>)}
-        </Select>
-        <form className={s.newBoard} onSubmit={(e) => { e.preventDefault(); if (name.trim()) void createBoard(name.trim()).then((b) => { setName(""); return reload(b.id); }).catch((x: Error) => setErr(x.message)); }}>
-          <Input label="New board" value={name} onChange={(e) => setName(e.target.value)} />
+      <div className={s.head}>
+      <div className={s.toolbar}>
+        {/* the board's name is the title and the picker: a real select over a sizer that is as wide as the chosen name */}
+        <div className={s.picker}>
+          <span className={s.sizer} aria-hidden="true">{pickerText}</span>
+          <select className={s.select} aria-label="Board" value={id ?? ""} onChange={(e) => setId(Number(e.target.value))}>
+            {boards.length === 0 ? <option value="">No boards yet</option> : null}
+            {boards.map((b) => <option key={b.id} value={b.id}>{b.title}{b.archived ? " (archived)" : ""}</option>)}
+          </select>
+          <span className={s.chevron}><Icon icon={ChevronDown} /></span>
+        </div>
+        <span className={s.grow} />
+        {board ? <UndoBar surface="board" compact undoName={undo.undoName} redoName={undo.redoName} busy={undo.busy} onUndo={doUndo} onRedo={doRedo} /> : null}
+        {board && hasItems ? (
+          <>
+            <span className={s.sep} aria-hidden="true" />
+            <Button onClick={() => setPresenting(true)}>Present</Button>
+            <PushButton kind="board" id={board.id} />
+            <Button variant="primary" icon={Share2} onClick={toShare}>Share for review</Button>
+          </>
+        ) : null}
+        <Suspense fallback={<IconButton icon={MoreHorizontal} label="More board actions" disabled />}>
+          <ActionMenu label="More board actions" entries={menu} />
+        </Suspense>
+      </div>
+      {board ? (
+        <p className={s.facts}>
+          <span><span className="mono">{figures}</span> {figures === 1 ? "figure" : "figures"}{runPanels > 0 ? <>, <span className="mono">{runPanels}</span> {runPanels === 1 ? "run panel" : "run panels"}</> : null}</span>
+          {edited ? <span>Edited {edited}</span> : null}
+          {sharedFact ? <span>{sharedFact}</span> : null}
+        </p>
+      ) : null}
+      </div>
+      {creating ? (
+        <form className={s.newBoard} onSubmit={(e) => { e.preventDefault(); createBoardNow(); }} onKeyDown={(e) => { if (e.key === "Escape") { setCreating(false); setName(""); } }}>
+          <Input label="New board" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
           <Button type="submit" disabled={!name.trim()}>Create</Button>
+          <Button type="button" variant="ghost" onClick={() => { setCreating(false); setName(""); }}>Cancel</Button>
         </form>
-      </div>
-      <div className={s.row}>
-        <Checkbox label="Show archived boards" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
-        {board ? <BoardOffline key={`offline-${board.id}`} id={board.id} name={board.title} /> : null}
-        {board ? <EntryActions key={board.id} kind="boards" id={board.id} name={board.title} archived={board.archived === true} onChanged={async (c) => { if (c === "deleted" || (c === "archived" && !showArchived)) setId(null); await reload(c === "restored" ? board.id : null); }} /> : null}
-      </div>
+      ) : null}
+      {entry.notice}
+      {entry.error}
+      {entry.dialog}
+      {offline && board ? <BoardOfflineSheet id={board.id} name={board.title} onClose={() => setOffline(false)} /> : null}
       {err ? <p role="alert" className={s.err}>{err}</p> : null}
-      {board ? <UndoBar surface="board" undoName={undo.undoName} redoName={undo.redoName} busy={undo.busy} error={undo.error} onUndo={doUndo} onRedo={doRedo} onDismiss={() => stack?.clearError()} /> : null}
-      {!board ? <p className={s.note}>Create a board, then add figures to it from the viewer (Figure section).</p> : null}
-      {board && board.items.length === 0 ? <p className={s.note}>This board has no figures. Open a dataset and use “Save as figure”, then add it here.</p> : null}
-      {board && board.items.length > 0 ? (
-        <div className={s.row}>
-          <Button onClick={() => setPresenting(true)}>Present</Button>
-          <PushButton kind="board" id={board.id} />
-          <LinkButton icon={Printer} href={`#/print/${board.id}`} target="_blank" rel="noopener noreferrer">Print or save as PDF</LinkButton>
+      {board && undo.error ? <UndoNotice error={undo.error} onDismiss={() => stack?.clearError()} /> : null}
+      {!board ? (
+        <div className={s.empty}>
+          <p className={s.note}>Create a board, then add figures to it from the viewer (Figure section).</p>
+          {creating ? null : <Button onClick={() => setCreating(true)}>New board…</Button>}
         </div>
       ) : null}
+      {board && board.items.length === 0 ? <p className={s.note}>This board has no figures. Open a dataset and use “Save as figure”, then add it here.</p> : null}
       {presenting && board ? <Suspense fallback={null}><PresentView board={board} onClose={() => setPresenting(false)} /></Suspense> : null}
       {picked.length === 1 ? <p className={s.note} role="status">Tick a second panel to see what differs between the two.</p> : null}
       {picked.length === 2 ? <BoardCompare a={picked[0]!.figure} b={picked[1]!.figure} {...(onCompare ? { onCompare } : {})} /> : null}
@@ -213,7 +297,7 @@ export function BoardsView({ onCompare, newer }: { onCompare?: (datasetIdA: numb
         return sid && sid.kind === "job" && sid.job.sweepId != null ? <SweepGrid sweepId={sid.job.sweepId} refreshKey={board.items.filter((x) => x.kind === "job" && x.job.runId != null).length} /> : null;
       })() : null}
       {board && newer ? <BoardNewerLine board={board} newer={newer} /> : null}
-      {board ? <BoardGrid board={board} onBoard={replaceBoard} onChanged={() => void reload(id)} onError={setErr} renderCard={(it, i) => {
+      {board ? <BoardGrid board={board} onBoard={replaceBoard} onChanged={() => void reload(id)} onError={setErr} onTools={setTools} renderCard={(it, i) => {
           const f = it.kind === "job" ? null : it.figure;
           const job = it.kind === "job" ? it.job : null;
           const jobRun = job?.runId != null ? lookup.runs.find((r) => r.id === job.runId) : undefined;
@@ -256,22 +340,24 @@ export function BoardsView({ onCompare, newer }: { onCompare?: (datasetIdA: numb
                 <textarea key={`${it.position}:${it.note}`} className={s.area} rows={2} defaultValue={it.note} maxLength={2000} onBlur={(e) => { if (e.target.value !== it.note) void run(() => setNote(board.id, board, it.position, e.target.value)); }} />
               </label>
               {f ? <Checkbox label="Compare" aria-label={`Compare ${f.title}`} checked={ticked.includes(it.position)} onChange={(e) => tick(it.position, e.target.checked)} /> : null}
-              <div className={s.row}>
+              {/* icon buttons, each named and with a tooltip; whatever "Draw again" or "Export SVG" opens takes its own line at the end of the row */}
+              <div className={s.acts}>
                 {/* once the board has a grid layout the order is what the grid says; the handle moves a panel, "Back to reading order" returns here */}
                 {board.items.some((x) => x.layout) ? null : <><IconButton icon={ArrowUp} label="Move up" disabled={i === 0} onClick={() => run(() => moveItem(board.id, board, it.position, -1))} />
-                <IconButton icon={ArrowDown} label="Move down" disabled={i === board.items.length - 1} onClick={() => run(() => moveItem(board.id, board, it.position, 1))} /></>}
-                {f ? <LinkButton icon={Download} href={`/api/figures/${f.id}/download`} download>Download PNG</LinkButton> : null}
+                <IconButton icon={ArrowDown} label="Move down" disabled={i === board.items.length - 1} onClick={() => run(() => moveItem(board.id, board, it.position, 1))} />
+                <span className={s.sep} aria-hidden="true" /></>}
+                {f ? <IconLink icon={Download} label="Download PNG" href={`/api/figures/${f.id}/download`} download /> : null}
+                {f ? <FigureRedraw compact figure={f} addTo={(figureId) => run(() => addToBoard(board.id, figureId))} /> : null}
+                {f ? <ShareFigureButton iconOnly title={f.title} label="Share this figure" getFigure={async () => f} onClosed={() => setSharesKey((k) => k + 1)} /> : null}
                 {f ? <PushButton kind="figure" id={f.id} /> : null}
-                {f ? <ShareFigureButton title={f.title} label="Share this figure" getFigure={async () => f} onClosed={() => setSharesKey((k) => k + 1)} /> : null}
-                <IconButton icon={Trash2} label="Remove from board" onClick={() => run(() => removeItem(board.id, board, it.position))} />
+                <span className={s.end}><IconButton icon={Trash2} label="Remove from board" onClick={() => run(() => removeItem(board.id, board, it.position))} /></span>
               </div>
-              {f ? <FigureRedraw figure={f} addTo={(figureId) => run(() => addToBoard(board.id, figureId))} /> : null}
             </div>
           </div>
           );
         }} /> : null}
       {board && board.items.length > 0 ? (
-        <section className={s.share} aria-label="Share for review">
+        <section ref={shareRef} className={s.share} aria-label="Share for review">
           <h3 className={s.h}>Share for review</h3>
           <p className={s.note}>Sharing freezes the board as it is now. A reviewer sees the frozen pictures, captions, notes and provenance, and can comment. They never receive the data, file paths or any credential.</p>
           <div className={s.shareForm}>

@@ -53,17 +53,14 @@ export function DatasetOffline({ id, name, hostId }: { id: number; name: string;
   );
 }
 
-/** "Prepare for offline…" on a board: its pictures, and the datasets they were drawn from. */
-export function BoardOffline({ id, name }: { id: number; name: string }) {
-  const [open, setOpen] = useState(false);
+/**
+ * The "Prepare for offline…" sheet of a board: its pictures, and the datasets they were drawn from. The command that opens it
+ * is the caller's (the board's overflow menu); this mounts the sheet, which loads on demand, until `onClose`.
+ */
+export function BoardOfflineSheet({ id, name, onClose }: { id: number; name: string; onClose: () => void }) {
   return (
-    <>
-      <Button type="button" onClick={() => setOpen(true)}>Prepare for offline…</Button>
-      {open ? (
-        <Suspense fallback={null}>
-          <OfflineSheet title={name} boardId={id} onClose={() => setOpen(false)} onChanged={() => undefined} />
-        </Suspense>
-      ) : null}
-    </>
+    <Suspense fallback={null}>
+      <OfflineSheet title={name} boardId={id} onClose={onClose} onChanged={() => undefined} />
+    </Suspense>
   );
 }
