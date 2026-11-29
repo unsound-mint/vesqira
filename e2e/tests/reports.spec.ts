@@ -138,7 +138,7 @@ test("write, publish, read from a named link, comment, and answer", async ({ pag
   // ---- withdraw: the report is gone for the supervisor; the draft stays ----
   await page.getByRole("button", { name: "More for this page" }).click();
   await page.getByRole("menuitem", { name: "Withdraw from readers…" }).click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Withdraw" }).click();
+  await page.getByRole("dialog", { name: "Withdraw from readers" }).getByRole("button", { name: "Withdraw" }).click();
   await expect(page.getByText("Draft, not shared")).toBeVisible();
   await reader.reload();
   await expect(reader.getByText("Nothing has been shared here yet.")).toBeVisible();
