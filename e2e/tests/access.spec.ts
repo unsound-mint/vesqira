@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "../fixtures";
+import { expect, openShareForm, test } from "../fixtures";
 import type { Page } from "@playwright/test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -54,6 +54,7 @@ test("a labelled dataset marks its figure, publishing asks for confirmation, and
   await expect(page.getByText(/Made from hi_cube\.fits/).first()).toBeVisible();
 
   // publishing is refused until the author confirms, and the sentence names the dataset
+  await openShareForm(page);
   await page.getByRole("button", { name: "Freeze and create link" }).click();
   const ask = page.getByRole("alert", { name: "Labelled data" });
   await expect(ask).toContainText("hi_cube.fits");

@@ -1,4 +1,4 @@
-import { expect, test } from "../fixtures";
+import { expect, openShareForm, test } from "../fixtures";
 import type { Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
@@ -161,6 +161,7 @@ test("capture the key screens in both themes at three sizes", async ({ page, bro
   await shoot(page, "05-board", () => expect(page.getByRole("heading", { name: "H I peak at 8 km/s" })).toBeVisible());
 
   // 6. the reviewer's page of the frozen board, in a context of its own like a supervisor's browser
+  await openShareForm(page);
   await page.getByLabel("Label", { exact: true }).fill("Capture round");
   await page.getByRole("button", { name: "Freeze and create link" }).click();
   const link = await page.getByLabel("Review link").inputValue();

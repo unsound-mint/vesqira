@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "../fixtures";
+import { expect, openShareForm, test } from "../fixtures";
 import type { Page } from "@playwright/test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -126,6 +126,7 @@ test("arrange a board with the keyboard and the mouse, undo, reload, present, pr
   await print.close();
 
   // share, and the reviewer sees the saved layout and cannot change it
+  await openShareForm(page);
   await page.getByRole("button", { name: "Freeze and create link" }).click();
   const link = await page.getByLabel("Review link").inputValue();
   const supCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });

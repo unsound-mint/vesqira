@@ -119,6 +119,7 @@ describe("boards", () => {
       "/api/boards": () => ({ body: { boards: [board] } }),
     });
     render(<BoardsView />);
+    await userEvent.click(await screen.findByRole("button", { name: "Share for review" })); // the form opens from the header
     await userEvent.click(await screen.findByRole("button", { name: "Freeze and create link" }));
     const link = (await screen.findByLabelText("Review link")) as HTMLInputElement;
     expect(link.value).toBe("http://127.0.0.1:8788/#/review/SECRETTOKEN");
@@ -144,6 +145,7 @@ describe("publishing a board that uses labelled data", () => {
     });
     render(<BoardsView />);
     expect(await screen.findByText(/Made from lmc.fits/)).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: "Share for review" })); // the form opens from the header
     await userEvent.click(await screen.findByRole("button", { name: "Freeze and create link" }));
     expect(await screen.findByRole("alert", { name: "Labelled data" })).toHaveTextContent("lmc.fits");
     expect(published).toBe(0);
@@ -160,6 +162,7 @@ describe("publishing a board that uses labelled data", () => {
       "/api/boards": () => ({ body: { boards: [board] } }),
     });
     render(<BoardsView />);
+    await userEvent.click(await screen.findByRole("button", { name: "Share for review" })); // the form opens from the header
     await userEvent.click(await screen.findByRole("button", { name: "Freeze and create link" }));
     expect(await screen.findByRole("alert", { name: "Labelled data" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /I confirm/ })).toBeNull();

@@ -113,6 +113,7 @@ describe("undo on a board", () => {
   it("has no undo for publishing: sharing is pinned evidence", async () => {
     render(<BoardsView />);
     await screen.findByText("Figure 1");
+    await userEvent.click(screen.getByRole("button", { name: "Share for review" }));
     expect(screen.getByRole("button", { name: /Freeze and create link/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Undo: (publish|share|freeze)/i })).toBeNull();
   });

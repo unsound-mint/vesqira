@@ -210,3 +210,39 @@ describe("export SVG", () => {
     click.mockRestore();
   });
 });
+
+describe("the export menu in a figure's row of actions", () => {
+  const openExport = async () => {
+    await waitFor(() => expect(screen.getByRole("button", { name: "Export" })).toBeEnabled()); // the menu loads on demand
+    await userEvent.click(screen.getByRole("button", { name: "Export" }));
+    return screen.findByRole("menu");
+  };
+
+  it("holds PNG, the saved file, and SVG, which goes through the same check as before", async () => {
+    check.mockResolvedValue({ figureId: 7, kind: "scene", state: "ready", sources: [source("unchanged", "x")] });
+    redraw.mockResolvedValue(drawn());
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    render(<FigureRedraw compact figure={fig()} />);
+    expect(screen.queryByRole("button", { name: "Export SVG" })).toBeNull(); // no icon pair: the exports are in the menu
+    const menu = await openExport();
+    expect(screen.getByRole("menuitem", { name: "Export PNG" })).toHaveAttribute("href", "/api/figures/7/download");
+    await userEvent.click(screen.getByRole("menuitem", { name: "Export SVG" }));
+    expect(await screen.findByText("SVG exported.")).toBeTruthy();
+    expect(check).toHaveBeenCalledOnce();
+    expect(click).toHaveBeenCalledOnce();
+    expect(menu).not.toBeInTheDocument();
+    click.mockRestore();
+  });
+
+  it("offers only PNG for a figure with no vector layers, and for one that cannot be drawn again", async () => {
+    const { unmount } = render(<FigureRedraw compact figure={fig({ scene: { schema: "channel-grid/1" } as unknown as Figure["scene"] })} />);
+    await openExport();
+    expect(screen.getByRole("menuitem", { name: "Export PNG" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Export SVG" })).toBeNull();
+    unmount();
+    render(<FigureRedraw compact figure={fig({ scene: undefined })} />);
+    await openExport();
+    expect(screen.getByRole("menuitem", { name: "Export PNG" })).toBeInTheDocument();
+    expect(screen.getByText(/keeps no description of how it was drawn/)).toBeTruthy();
+  });
+});
