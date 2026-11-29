@@ -15,16 +15,12 @@
   font-size: var(--text-sm);
 }
 
+/* where the picture will be: the state and its bar on the panel's own surface, no card (design-system.md, rule 2); the left edge is the panel's, like a figure's */
 .frame {
   display: grid;
-  align-content: center;
+  align-content: start;
   justify-items: start;
   gap: var(--sp-3);
-  min-height: 72px;
-  padding: var(--sp-3);
-  border: var(--bw) solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--bg-2);
 }
 
 .bar {
