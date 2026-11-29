@@ -42,15 +42,16 @@ function group(entries: ActionMenuEntry[]): Group[] {
  * is done every time (design-system.md, composition rule 1). Behaviour is React Aria's Menu: the trigger opens it with a click,
  * Enter, Space or the arrow keys, arrows and type-ahead move, Escape closes it and returns focus to the trigger. `label` names
  * the trigger for assistive technology and is its tooltip. Not exported from ui/index.ts, like Modal: it brings React Aria
- * with it, so callers load it on demand.
+ * with it, so callers load it on demand. `icon` replaces the "…" when the menu holds one kind of command (Export), so it does
+ * not read as a second overflow menu.
  */
-export default function ActionMenu({ label, entries, disabled }: { label: string; entries: ActionMenuEntry[]; disabled?: boolean }) {
+export default function ActionMenu({ label, entries, disabled, icon = MoreHorizontal }: { label: string; entries: ActionMenuEntry[]; disabled?: boolean; icon?: LucideIcon }) {
   const groups = group(entries);
   const disabledKeys = entries.flatMap((e) => (e !== "separator" && e.disabled ? [e.id] : []));
   return (
     <MenuTrigger>
       <AriaButton aria-label={label} isDisabled={disabled ?? false} className={`${b.btn} ${b.iconOnly} ${b.ghost} ${b.sm} ${s.trigger}`}>
-        <Icon icon={MoreHorizontal} />
+        <Icon icon={icon} />
       </AriaButton>
       <Popover placement="bottom end" offset={4} className={s.popover}>
         <Menu aria-label={label} className={s.menu} disabledKeys={disabledKeys}>

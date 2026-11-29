@@ -18,7 +18,7 @@ export function FigureExport({ figureId, onSvg, svgDisabled }: { figureId: numbe
   ];
   return (
     <Suspense fallback={<IconButton icon={Download} label="Export" disabled />}>
-      <ActionMenu label="Export" entries={entries} />
+      <ActionMenu label="Export" icon={Download} entries={entries} />
     </Suspense>
   );
 }
