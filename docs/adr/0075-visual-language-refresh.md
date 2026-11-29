@@ -19,7 +19,7 @@ A colour swap injected into the live app made it calmer but left the composition
 - **New tokens.** `--field-line` (the edge of a field, select, checkbox or switch, 3:1 on the panels they sit on) and `--fill` / `--fill-hover` (quiet button and hover fill). An `.on-canvas` scope gives controls drawn on the image canvas (presenting) the dark chrome values in both themes, since the canvas is dark in both.
 - **Default button** is a quiet fill without an outline. Primary keeps the accent fill; ghost stays transparent; danger is unchanged.
 - **Section headings** use weight 500. Weight 600 is kept for the app name.
-- **Six rules** in `docs/design/design-system.md` govern screen composition (one loud thing per surface, hierarchy without boxes, data mono and help quiet, labels beside values in tool panels, colour only for state, the canvas as the only intentionally dark surface). Screens are recomposed to them one at a time; each needs before and after captures from `make shots`.
+- **Six rules** in the design system document (private, section "Composition rules") govern screen composition (one loud thing per surface, hierarchy without boxes, data mono and help quiet, labels beside values in tool panels, colour only for state, the canvas as the only intentionally dark surface). Screens are recomposed to them one at a time; each needs before and after captures from `make shots`.
 
 ## Alternatives
 - **Colour only** (no recomposition): cheapest; tested live and found to leave the 2010 composition in place.

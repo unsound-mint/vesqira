@@ -1,8 +1,8 @@
 # Visual language refresh: working plan
 
-Temporary. Delete this file when the last slice merges. Decision: [ADR 0075](adr/0075-visual-language-refresh.md); rules: `docs/design/design-system.md` (private, main checkout), section "Composition rules".
+Temporary. Delete this file when the last slice merges. Decision: [ADR 0075](adr/0075-visual-language-refresh.md); rules: the private design system document, section "Composition rules".
 
-Branch `design/visual-language`. Heavy runs (`make e2e`, `make shots`, full vitest) go to fedora.local, not the laptop.
+Heavy runs (`make e2e`, `make shots`, full vitest) go to fedora.local, not the laptop.
 
 | Slice | State |
 |---|---|
