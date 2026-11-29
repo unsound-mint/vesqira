@@ -43,7 +43,7 @@ export function ComparePicker({ hosts = [], datasets, selectedId, compareId, onC
   return (
     <div className={s.picker}>
       <Select inline label="Compare with" value={compareId ?? ""} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}>
-        <option value="">Nothing</option>
+        <option value="">No comparison</option>
         {others.map((d) => <option key={d.id} value={d.id}>{labels.get(d.id)}</option>)}
       </Select>
     </div>

@@ -30,7 +30,7 @@ export function ChannelTimeline({ v }: { v: Viewer }) {
         <span className={s.spec}>
           {spec.name} <span className="mono">{spec.resolved ? spectralText(here, spec.unit) : "unresolved"}</span>
         </span>
-        <Pill tone={flag.tone}>{flag.text}</Pill>
+        {flag.tone === "warn" ? <Pill tone="warn">{flag.text}</Pill> : <span className={s.spec}>{flag.text}</span>}
       </div>
       <Slider
         label="Channel"

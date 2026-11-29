@@ -137,7 +137,9 @@ test("register, read, region, orientation, compare, figure, share, review", asyn
   await page.keyboard.press("PageUp");
   await page.keyboard.press("PageUp");
   await page.keyboard.press("PageUp"); // channel 51
-  await expect(page.getByRole("contentinfo").getByText("Channel not flagged")).toBeVisible();
+  // said once, beside the channel slider; the status bar repeats only a flag the researcher must act on
+  await expect(page.getByText("Channel not flagged", { exact: true })).toHaveCount(1);
+  await expect(page.getByRole("contentinfo").getByText("Channel not flagged")).toHaveCount(0);
 
   // ---- a region and its spectrum ----
   await slider.focus();
