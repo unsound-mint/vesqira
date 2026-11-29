@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { Button } from "../ui";
 import type { Comment } from "../api/boards";
 import s from "./Threads.module.css";
@@ -15,9 +16,12 @@ type Props = {
   onReply: (parentId: number, body: string) => Promise<void>;
   onResolve?: (id: number, resolved: boolean) => Promise<void>; // only the author can close a thread
   isNew?: (c: Comment) => boolean; // comments to flag as new since the person last looked
+  /** For a writer who has no account name yet (a reviewer): a name field shown under a reply once something is typed in it.
+   * Reply stays disabled while `ready` is false. Omitted on the owner's board, where the name is the author's own. */
+  replyIdentity?: { field: ReactNode; ready: boolean };
 };
 
-export function Threads({ comments, onReply, onResolve, isNew }: Props) {
+export function Threads({ comments, onReply, onResolve, isNew, replyIdentity }: Props) {
   const [drafts, setDrafts] = useState<Record<number, string>>({});
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -67,7 +71,7 @@ export function Threads({ comments, onReply, onResolve, isNew }: Props) {
                 onChange={(e) => setDrafts({ ...drafts, [r.id]: e.target.value })}
               />
               <Button
-                disabled={busy || !(drafts[r.id] ?? "").trim()}
+                disabled={busy || !(drafts[r.id] ?? "").trim() || replyIdentity?.ready === false}
                 onClick={() => void run(async () => { await onReply(r.id, (drafts[r.id] ?? "").trim()); setDrafts({ ...drafts, [r.id]: "" }); })}
               >
                 Reply
@@ -76,6 +80,7 @@ export function Threads({ comments, onReply, onResolve, isNew }: Props) {
                 <Button disabled={busy} onClick={() => void run(() => onResolve(r.id, !r.resolvedAt))}>{r.resolvedAt ? "Reopen" : "Mark resolved"}</Button>
               ) : null}
             </div>
+            {replyIdentity && (drafts[r.id] ?? "").trim() ? replyIdentity.field : null}
           </li>
         );
       })}
