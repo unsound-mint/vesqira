@@ -179,4 +179,13 @@ test("capture the key screens in both themes at three sizes", async ({ page, bro
   await page.getByRole("button", { name: "Reports", exact: true }).click();
   await expect(page.getByRole("button", { name: "New report" }).first()).toBeVisible();
   await shoot(page, "07-reports-empty", () => expect(page.getByRole("button", { name: "New report" }).first()).toBeVisible());
+
+  // 8. a report with the figure picker open (a resize may close the popover, so each shot reopens it)
+  await page.getByRole("button", { name: "New report" }).first().click();
+  const pickerOpen = async () => {
+    if (await page.getByRole("searchbox").count()) return;
+    await page.getByRole("button", { name: "Figure", exact: true }).last().click();
+    await expect(page.getByRole("searchbox")).toBeVisible({ timeout: 8000 });
+  };
+  await shoot(page, "08-reports-picker", pickerOpen);
 });
