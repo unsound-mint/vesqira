@@ -207,15 +207,12 @@
   white-space: nowrap;
 }
 
-.badge {
-  min-width: 18px;
-  padding: 0 var(--sp-1);
-  border-radius: var(--r-pill);
-  background: var(--accent-bg);
-  color: var(--accent);
+/* a count is plain mono text; colour is for state (design system rule 5) */
+.count {
+  color: var(--text-2);
+  font-family: var(--font-data);
   font-size: var(--text-xs);
-  line-height: var(--lh-xs);
-  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .agent,

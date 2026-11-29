@@ -119,6 +119,7 @@
 .count {
   justify-self: end;
   color: var(--text-2);
+  font-family: var(--font-data);
   font-size: var(--text-xs);
 }
 

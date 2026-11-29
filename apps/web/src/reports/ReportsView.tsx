@@ -329,7 +329,7 @@ export function ReportsView({ onOpenRun }: { onOpenRun?: (id: number) => void })
             <>
               <span className={s.status}>{status}</span>
               <button type="button" className={s.ghost} aria-pressed={mode === "source"} onClick={() => { if (mode === "source") { void save(source); setMode("page"); } else { setSource(view.body); setMode("source"); } }}>{mode === "source" ? "Done" : "Markdown"}</button>
-              <button type="button" className={s.ghost} aria-pressed={panel === "comments"} onClick={() => setPanel(panel === "comments" ? null : "comments")}><Icon icon={MessageSquare} />Comments{openThreads ? <span className={s.badge}>{openThreads}</span> : null}</button>
+              <button type="button" className={s.ghost} aria-pressed={panel === "comments"} onClick={() => setPanel(panel === "comments" ? null : "comments")}><Icon icon={MessageSquare} />Comments{openThreads ? <span className={s.count}>{openThreads}</span> : null}</button>
               <button type="button" className={s.ghost} aria-pressed={panel === "share"} onClick={() => setPanel(panel === "share" ? null : "share")}><Icon icon={Share2} />Share</button>
               <PushButton kind="report" id={view.id} />
               <Button variant="primary" icon={Upload} onClick={() => { if (editIndex !== null) commitEdit(); void queue.current.then(() => setPublishing(true)); }}>Publish…</Button>
