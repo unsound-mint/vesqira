@@ -117,6 +117,13 @@ The refresh merged in #196 and the pull requests after it: palette, quiet button
 - [ ] Remaining boxes inside panels (composition rule 2): the reviewer page's tinted `.noteBox` callouts, the overlay add/edit form in `viewer/OverlayPanel`, and the job panel frame on a board.
 - [ ] `ui/Basis` `leadClause` still cuts helper text with an ellipsis on screens other than the orientation inspector.
 - [ ] The notification bell's accent count bubble is the one count left tinted; decide whether it becomes plain text beside the bell.
+- [ ] Compare: nothing says which map the channel slider drives when the two maps sit on different channels, and "Inspector shows this map" looks like the "Show in inspector" button beside it.
+- [ ] Inspector: Display and the orientation declaration still put labels over fields while Coordinates uses a label column (composition rule 4).
+- [ ] "Also show as" says the native rows stay as the file gives them, while a native m/s axis is shown in km/s (same quantity, display prefix); say that, so the note does not read as contradicting the row.
+- [ ] Reviewer page: decide whether Frozen and Valid until stay chips or become plain text in the meta line, which the reading scale asks for.
+- [ ] Phone width: the 56px rail stays, and the two compare maps get about 235px each.
+
+An independent heuristic review of the before and after captures (Nielsen, 0 to 4 each) scored 22/40 before and 23/40 after the follow-ups: the boxes are gone, but the viewer and reports screens were not recomposed and the items above remain.
 
 ## Stage S — Scene, cross-tracer comparison and the researcher's loop (owner direction, 2026-11-11)
 
