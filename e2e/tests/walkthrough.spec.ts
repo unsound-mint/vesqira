@@ -111,7 +111,9 @@ test("register, read, region, orientation, compare, figure, share, review", asyn
   await expect(inspector(page).getByText(/^12\d{3}(\.\d+)? mK$/)).toBeVisible();
   await expect(inspector(page).getByText(/doppler_radio/)).toBeVisible();
   await expect(inspector(page).locator("dd", { hasText: /12\.\d+ K$/ })).toBeVisible(); // the native value is still listed
-  await expect(inspector(page).getByText(/a frame change such as TOPOCENT to LSRK is not offered/)).toBeVisible();
+  const frameNote = inspector(page).locator("details", { hasText: /a frame change such as TOPOCENT to LSRK is not offered/ }); // the rest of the note sits behind its Basis
+  await frameNote.locator("summary").click();
+  await expect(frameNote.getByText(/a frame change such as TOPOCENT to LSRK is not offered/)).toBeVisible();
   await expectNoAxeViolations(page);
   await inspector(page).getByLabel("Spectral unit").selectOption("");
   await inspector(page).getByLabel("Sky frame").selectOption("");

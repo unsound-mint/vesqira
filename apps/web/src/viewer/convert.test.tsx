@@ -67,7 +67,8 @@ describe("converted readout", () => {
     const setConv = vi.fn();
     const withVelocity: Conversions = { ...offers, spectral: { ...offers.spectral!, rest: { value: 1.42e9, unit: "Hz", source: "RESTFRQ" }, targets: [{ unit: "km/s", kind: "vel", enabled: true, reason: null, needs_convention: true }] } };
     const { rerender } = render(<CoordinateReadout v={base({ offers: withVelocity, conv: { ...NO_CONV, spectral: "km/s" }, setConv })} />);
-    const convention = screen.getByLabelText(/Velocity convention \(your choice; the file declares none\)/);
+    const convention = screen.getByLabelText("Velocity convention");
+    expect(convention).toHaveAccessibleDescription("Your choice; the file declares none.");
     await userEvent.selectOptions(convention, "optical");
     expect(setConv).toHaveBeenCalledWith({ ...NO_CONV, spectral: "km/s", convention: "optical" });
     rerender(<CoordinateReadout v={base({ offers: withVelocity, conv: NO_CONV })} />);
