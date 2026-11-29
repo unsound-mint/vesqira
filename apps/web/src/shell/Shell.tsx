@@ -817,9 +817,13 @@ function PaneHeader({ name, axial, active, onActivate, note = null }: { name: st
   return (
     <div className={s.paneHead}>
       <span className={s.paneName} title={name}>{name}</span>
-      <Pill>{axial ? "Axial orientation" : "Scalar"}</Pill>
+      <span className={s.paneNote}>{axial ? "Axial orientation" : "Scalar"}</span>
       {note ? <span className={s.paneNote} role="status">{note}</span> : null}
-      <button type="button" className={s.paneBtn} aria-pressed={active} onClick={onActivate}>{active ? "Inspector shows this map" : "Show in inspector"}</button>
+      {active ? (
+        <span className={s.paneNote}>Inspector shows this map</span>
+      ) : (
+        <button type="button" className={s.paneBtn} onClick={onActivate}>Show in inspector</button>
+      )}
     </div>
   );
 }

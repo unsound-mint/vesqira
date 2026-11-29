@@ -117,7 +117,7 @@ The refresh merged in #196 and the pull requests after it: palette, quiet button
 - [ ] Remaining boxes inside panels (composition rule 2): the reviewer page's tinted `.noteBox` callouts and the overlay add/edit form in `viewer/OverlayPanel`. The job panel on a board no longer draws a frame: its state and progress bar sit on the panel like a figure's.
 - [ ] `ui/Basis` `leadClause` still cuts helper text with an ellipsis on screens other than the orientation inspector.
 - [x] The notification bell shows a small accent dot when something is unread, with the count as plain text in the button's name and in the list heading ("Notifications · 3 new").
-- [ ] Compare: nothing says which map the channel slider drives when the two maps sit on different channels, and "Inspector shows this map" looks like the "Show in inspector" button beside it.
+- [x] Compare: nothing says which map the channel slider drives when the two maps sit on different channels, and "Inspector shows this map" looks like the "Show in inspector" button beside it.
 - [ ] Inspector: Display and the orientation declaration still put labels over fields while Coordinates uses a label column (composition rule 4).
 - [ ] "Also show as" says the native rows stay as the file gives them, while a native m/s axis is shown in km/s (same quantity, display prefix); say that, so the note does not read as contradicting the row.
 - [ ] Reviewer page: decide whether Frozen and Valid until stay chips or become plain text in the meta line, which the reading scale asks for.

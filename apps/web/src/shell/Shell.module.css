@@ -314,11 +314,6 @@
   background: var(--fill-hover);
 }
 
-.paneBtn[aria-pressed="true"] {
-  background: var(--accent-bg);
-  color: var(--text);
-}
-
 .stage {
   max-width: 360px;
   padding: var(--sp-6);
