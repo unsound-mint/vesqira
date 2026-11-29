@@ -22,7 +22,7 @@
      and figure export read these values in script and accept only plain hex (editor/theme.ts, viewer/nodata.ts; tokens.test.ts checks). */
   --bg-0:#0a0c0f; --bg-1:#0f1114; --bg-2:#15171a; --bg-3:#1f2225; --canvas:#06080c;
   --line:#212325; --line-strong:#2f3032;
-  --text:#edeff1; --text-2:#b4b8bc; --text-3:#8e9398;
+  --text:#edeff1; --text-2:#b4b8bc; --text-3:#92979c;
   --accent:#6bccf1; --accent-hover:#8edefe; --accent-ink:#011e28; --accent-bg:rgba(107,204,241,.13);
   --ok:#65c98c; --ok-bg:rgba(101,201,140,.13); --warn:#f5b75b; --warn-bg:rgba(245,183,91,.13); --err:#f47a79; --err-bg:rgba(244,122,121,.13);
   /* the edge of a text field, select or checkbox: 3:1 against every panel surface (WCAG 1.4.11), unlike --line, which only separates */
@@ -36,15 +36,23 @@
 }
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
   --bg-0:#f3f4f6; --bg-1:#f6f8fa; --bg-2:#ffffff; --bg-3:#edeff1; --canvas:#0b0e13;
-  --line:#e0e2e5; --line-strong:#d3d6d9; --text:#12161b; --text-2:#484e55; --text-3:#666c74;
+  --line:#e0e2e5; --line-strong:#d3d6d9; --text:#12161b; --text-2:#484e55; --text-3:#5a6067;
   --accent:#006e94; --accent-hover:#005c82; --accent-ink:#ffffff; --accent-bg:rgba(0,110,148,.09);
   --ok:#106c3e; --ok-bg:rgba(16,108,62,.10); --warn:#875814; --warn-bg:rgba(135,88,20,.10); --err:#b02b27; --err-bg:rgba(176,43,39,.08);
   --field-line:#878d94; --fill:rgba(18,22,27,.05); --fill-hover:rgba(18,22,27,.09);
   --focus:#006e94; --shadow:0 8px 28px rgba(18,22,27,.16); --scrim:rgba(18,22,27,.42); color-scheme:light}}
 :root[data-theme="light"]{
   --bg-0:#f3f4f6; --bg-1:#f6f8fa; --bg-2:#ffffff; --bg-3:#edeff1; --canvas:#0b0e13;
-  --line:#e0e2e5; --line-strong:#d3d6d9; --text:#12161b; --text-2:#484e55; --text-3:#666c74;
+  --line:#e0e2e5; --line-strong:#d3d6d9; --text:#12161b; --text-2:#484e55; --text-3:#5a6067;
   --accent:#006e94; --accent-hover:#005c82; --accent-ink:#ffffff; --accent-bg:rgba(0,110,148,.09);
   --ok:#106c3e; --ok-bg:rgba(16,108,62,.10); --warn:#875814; --warn-bg:rgba(135,88,20,.10); --err:#b02b27; --err-bg:rgba(176,43,39,.08);
   --field-line:#878d94; --fill:rgba(18,22,27,.05); --fill-hover:rgba(18,22,27,.09);
   --focus:#006e94; --shadow:0 8px 28px rgba(18,22,27,.16); --scrim:rgba(18,22,27,.42); color-scheme:light}
+/* chrome placed on the image canvas (presenting, overlays): the canvas is dark in both themes, so its controls take the dark
+   chrome values in either theme; otherwise a light-theme button would be dark ink on a dark plate. tokens.test.ts checks it. */
+.on-canvas{
+  --text:#e7ecf2; --text-2:#a7b3c1; --text-3:#92979c;
+  --line:#212325; --line-strong:#2f3032; --field-line:#65696f;
+  --fill:rgba(237,239,241,.08); --fill-hover:rgba(237,239,241,.13);
+  --accent:#6bccf1; --accent-hover:#8edefe; --accent-ink:#011e28; --accent-bg:rgba(107,204,241,.13);
+  --focus:#7dd9fc; color-scheme:dark}
