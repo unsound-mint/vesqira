@@ -114,14 +114,14 @@ The refresh merged in #196 and the pull requests after it: palette, quiet button
 
 - [ ] A shared search picker (type to filter, then choose) for the report footer's Figure and Run inserts; `reports/InsertMenu` is a picker, not a menu, so it did not move onto `ui/ActionMenu`.
 - [x] Reviewer page: a reply to an owner comment now shows the same name field once the reviewer types in it and no name is known, then "Posting as <name> · Change name"; Reply waits for a name, so the old "Add your name first" error is gone.
-- [ ] Remaining boxes inside panels (composition rule 2): the job panel frame on a board, and the "Changed since" block in `review/Rounds.tsx`. The reviewer page's callouts are now plain text with an icon or a bold lead word (the access statement keeps its badge), and the overlay add/edit form in `viewer/OverlayPanel` is a hairline and space.
+- [ ] Remaining boxes inside panels (composition rule 2): the "Changed since" block in `review/Rounds.tsx`. The reviewer page's callouts are now plain text with an icon or a bold lead word (the access statement keeps its badge), the overlay add/edit form in `viewer/OverlayPanel` is a hairline and space, and the job panel on a board no longer draws a frame: its progress bar sits on the panel like a figure, and its state is written once, beside the run's name.
 - [x] Basis notes now lead with the first whole sentence (or, for a long one, its first clause up to a semicolon), never an ellipsis, with the full text behind the disclosure; `leadClause` became `leadSentence` and the overlay rows use `BasisNote`.
-- [ ] The notification bell's accent count bubble is the one count left tinted; decide whether it becomes plain text beside the bell.
-- [ ] Compare: the channel slider is now named after the map it sets ("Channel of hi_cube.fits"); still open, in `shell/Shell.tsx` `PaneHeader`: "Inspector shows this map" looks like the "Show in inspector" button beside it (make it plain text or a selected toggle), and the "Scalar" kind chip should be plain text.
+- [x] The notification bell shows a small accent dot when something is unread, with the count as plain text in the button's name and in the list heading ("Notifications · 3 new").
+- [x] Compare: the channel slider is named after the map it sets ("Channel of hi_cube.fits"); in the pane header the kind ("Scalar", "Axial orientation") and "Inspector shows this map" are plain text, and only the other pane has a "Show in inspector" button.
 - [x] Inspector: Display and the orientation declaration selects now use the same label column as Coordinates; the histogram and colour bar stay full width and the two limits are a pair under one "Limits" label.
 - [x] "Also show as" now says the native rows keep the file's unit and frame, except m/s is written as km/s (or Hz as MHz), in quiet 12/16 help.
 - [x] Reviewer page: Frozen and Valid until are plain text in the quiet meta line ("Capture round · Frozen Nov 29, 2026, 9:10 PM · Valid until Dec 13, 2026"), no chips in the header.
-- [ ] Phone width: the 56px rail stays, and the two compare maps get about 235px each.
+- [x] Phone width (560 px and below): the rail is no longer a column; a "Surfaces" button in the title bar opens the same buttons as a list with their names shown, so the work surface gets the full width.
 
 An independent heuristic review of the before and after captures (Nielsen, 0 to 4 each) scored 22/40 before and 23/40 after the follow-ups: the boxes are gone, but the viewer and reports screens were not recomposed and the items above remain.
 

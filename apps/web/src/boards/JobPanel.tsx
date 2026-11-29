@@ -46,12 +46,11 @@ export function JobLines({ job, now }: { job: JobInfo; now: number }) {
   );
 }
 
-/** The placeholder frame where the picture will be. */
+/** The placeholder frame where the picture will be. The state is written once, beside the run's name in JobLines. */
 export function JobFrame({ job }: { job: JobInfo }) {
   const p = job.progress;
   return (
     <div className={s.frame} role="group" aria-label={`Run ${job.name}: ${jobPillText(job)}`}>
-      <Pill tone={TONE[job.state]}>{jobPillText(job)}</Pill>
       {jobIsActive(job) && p && p.total > 0 ? <progress className={s.bar} max={p.total} value={p.done} aria-label={`${p.done} of ${p.total} chunks done`} /> : null}
     </div>
   );

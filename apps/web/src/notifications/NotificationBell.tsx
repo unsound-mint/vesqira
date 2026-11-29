@@ -20,8 +20,9 @@ export const whenText = (iso: string) => {
 };
 
 /**
- * The bell in the title bar: unread count, and a list of the recent events with a way to the job or run. Opening the list
- * marks what it shows as read; events that were unread keep a "New" mark while it stays open.
+ * The bell in the title bar: a dot when something is unread (the count is plain text in the button's name and in the list's
+ * heading, never a tinted badge), and a list of the recent events with a way to the job or run. Opening the list marks what
+ * it shows as read; events that were unread keep a "New" mark while it stays open.
  */
 export function NotificationBell({ items, unread, onOpened, onOpenJob, onOpenRun }: {
   items: Notification[];
@@ -67,12 +68,17 @@ export function NotificationBell({ items, unread, onOpened, onOpenJob, onOpenRun
 
   return (
     <span className={s.root} ref={root}>
-      <button type="button" className={s.bell} aria-expanded={open} aria-controls="notification-list" aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"} title="Notifications" onClick={() => void toggle()}>
+      <button type="button" className={s.bell} aria-expanded={open} aria-controls="notification-list" title="Notifications" onClick={() => void toggle()}>
         <Icon icon={Bell} />
-        {unread > 0 ? <span className={s.count}>{unread > 99 ? "99+" : unread}</span> : null}
+        {unread > 0 ? <span className={s.dot} aria-hidden="true" /> : null}
+        <span className={s.vh}>{unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}</span>
       </button>
       {open ? (
         <section id="notification-list" className={s.panel} aria-label="Notifications">
+          <h2 className={s.heading}>
+            Notifications
+            {fresh.size > 0 ? <span className={s.sub}> · <span className={s.num}>{fresh.size}</span> new</span> : null}
+          </h2>
           {items.length === 0 ? (
             <p className={s.empty}>Nothing yet. When a job on a host ends, it is listed here.</p>
           ) : (

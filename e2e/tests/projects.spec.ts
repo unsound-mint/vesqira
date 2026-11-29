@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, test } from "../fixtures";
+import { expect, openRailMenu, test } from "../fixtures";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -113,7 +113,14 @@ test("open a folder, confirm the layout, answer what is unknown, open a file", a
 test("on a phone the explorer does not cover the page that was asked for", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
+  // the rail is not a column on a phone: the work surface starts at the left edge, and the surfaces open as a list from the title bar
+  const rail = page.getByRole("navigation", { name: "Workbench" });
+  await expect(rail).toBeHidden();
+  expect((await page.getByRole("main").boundingBox())!.x).toBeLessThanOrEqual(1);
+  await openRailMenu(page);
+  await expect(rail).toBeVisible();
   await page.getByRole("button", { name: "Open project…" }).first().click();
+  await expect(rail).toBeHidden(); // choosing a surface closes the list
   await expect(page.getByRole("heading", { name: "Open a project" })).toBeVisible();
   await expect(page.getByRole("complementary", { name: "Explorer" })).toBeHidden();
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

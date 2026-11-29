@@ -34,18 +34,29 @@ afterEach(() => {
 });
 
 describe("notification bell", () => {
-  it("shows the unread count in its name and as text", async () => {
+  it("says something is unread with a dot, and the count in its name", async () => {
     server([ev({ id: 2, read: false }), ev({ id: 1, read: true }), ev({ id: 3, read: false })]);
     render(<Harness />);
     const bell = await screen.findByRole("button", { name: "Notifications, 2 unread" });
-    expect(bell).toHaveTextContent("2");
+    // one decorative dot besides the icon; the number is not drawn on the button
+    expect(bell.querySelectorAll('span[aria-hidden="true"]')).toHaveLength(1);
+    expect(bell).not.toHaveAttribute("aria-label");
   });
 
-  it("has no count when everything is read", async () => {
+  it("has no dot when everything is read", async () => {
     server([ev({ read: true })]);
     render(<Harness />);
     await waitFor(() => expect(fetch).toHaveBeenCalled());
-    expect(await screen.findByRole("button", { name: "Notifications" })).not.toHaveTextContent(/\d/);
+    const bell = await screen.findByRole("button", { name: "Notifications" });
+    expect(bell.querySelectorAll('span[aria-hidden="true"]')).toHaveLength(0);
+  });
+
+  it("puts the count in the list's heading as plain text", async () => {
+    server([ev({ id: 2 }), ev({ id: 1 }), ev({ id: 3, read: true })]);
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(await screen.findByRole("button", { name: "Notifications, 2 unread" }));
+    expect(await screen.findByRole("heading", { name: /Notifications/ })).toHaveTextContent("Notifications · 2 new");
   });
 
   it("lists the events with the words the server gave, and marks them read when opened", async () => {

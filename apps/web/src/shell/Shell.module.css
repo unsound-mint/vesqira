@@ -81,6 +81,31 @@
   background: var(--bg-1);
 }
 
+/* a rail button is an icon square; its name is text for assistive technology (visible only in the phone-width list below) */
+.railBtn {
+  width: var(--ctl-lg);
+  height: var(--ctl-lg);
+  padding: 0;
+}
+
+.railLabel,
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* the phone-width button for the rail's list: hidden wherever the rail is a column */
+.surfaces {
+  display: none;
+  width: var(--ctl-sm);
+  height: var(--ctl-sm);
+  padding: 0;
+}
+
 .grow {
   flex: 1;
 }
@@ -251,6 +276,7 @@
   display: flex;
   gap: var(--sp-2);
   align-items: center;
+  min-height: calc(var(--ctl-sm) + 2 * var(--sp-1) + var(--bw)); /* both panes' headers stay one height, with or without the "Show in inspector" button */
   padding: var(--sp-1) var(--sp-3);
   background: var(--bg-1);
   border-bottom: var(--bw) solid var(--line);
@@ -287,11 +313,6 @@
 
 .paneBtn:hover {
   background: var(--fill-hover);
-}
-
-.paneBtn[aria-pressed="true"] {
-  background: var(--accent-bg);
-  color: var(--text);
 }
 
 .stage {
@@ -383,6 +404,63 @@
   .side > [role="separator"],
   .insp > [role="separator"] {
     display: none;
+  }
+}
+
+/* Phone width: the 48px rail would take 14% of the screen from the work surface, so it is not a column. One "Surfaces" button
+   in the title bar opens the same buttons as a list under it, with their names shown. Placed after the 800px block so it wins. */
+@media (width <= 560px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas:
+      "title"
+      "canvas"
+      "timeline"
+      "status";
+  }
+
+  .side,
+  .insp {
+    grid-column: 1;
+  }
+
+  .surfaces {
+    display: inline-flex;
+  }
+
+  .rail {
+    display: none;
+  }
+
+  .rail.railOpen {
+    position: absolute;
+    top: var(--h-title);
+    left: 0;
+    z-index: 30;
+    display: flex;
+    align-items: stretch;
+    width: min(280px, 100%);
+    border: var(--bw) solid var(--line-strong);
+    border-left: 0;
+    border-radius: 0 0 var(--r-lg) 0;
+    background: var(--bg-2);
+    box-shadow: var(--shadow);
+  }
+
+  .railOpen .railBtn {
+    width: 100%;
+    justify-content: flex-start;
+    gap: var(--sp-3);
+    padding: 0 var(--sp-3);
+    text-align: left;
+  }
+
+  .railOpen .railLabel {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
   }
 }
 

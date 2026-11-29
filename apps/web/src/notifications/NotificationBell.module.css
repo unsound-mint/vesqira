@@ -4,6 +4,7 @@
 }
 
 .bell {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
@@ -28,17 +29,45 @@
   outline-offset: 1px;
 }
 
-/* the number is text, so the count never depends on colour */
-.count {
-  min-width: var(--pill);
-  padding: 0 var(--sp-1);
+/* "something is unread": colour is the state, and it is not the only carrier (the button's name says how many).
+   --accent is at least 4.5:1 on the title bar in both themes (ui/tokens.test.ts), above the 3:1 a graphic needs. */
+.dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
   border-radius: var(--r-pill);
   background: var(--accent);
-  color: var(--accent-ink);
-  font-size: var(--text-xs);
-  font-weight: var(--w-strong);
-  line-height: var(--pill);
-  text-align: center;
+}
+
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.heading {
+  margin: 0;
+  padding: var(--sp-3) var(--sp-3) 0;
+  color: var(--text);
+  font-size: var(--text-md);
+  font-weight: var(--w-medium);
+}
+
+.sub {
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: var(--w-regular);
+}
+
+/* a count is plain mono text, not a badge (design-system.md, rule 5) */
+.num {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
 }
 
 .panel {
