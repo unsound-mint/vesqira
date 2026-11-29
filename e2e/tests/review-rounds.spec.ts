@@ -81,8 +81,8 @@ test("round 2 tells the reviewer what changed and carries round 1's comment", as
     await r1.goto(link1);
     await expect(r1.getByRole("heading", { name: BOARD, level: 1 })).toBeVisible();
     await expect(r1.getByRole("heading", { name: /Changed since/ })).toHaveCount(0);
-    await r1.getByLabel("Your name (shown with your comments)").fill("Supervisor");
     await figure(r1, "Rounds A").getByLabel("Comment", { exact: true }).fill("Is the stretch linear here?");
+    await figure(r1, "Rounds A").getByLabel("Your name (shown with your comments)").fill("Supervisor"); // asked once the comment is being written
     await figure(r1, "Rounds A").getByRole("button", { name: "Send comment", exact: true }).click();
     await expect(figure(r1, "Rounds A").getByText("Is the stretch linear here?")).toBeVisible();
 
