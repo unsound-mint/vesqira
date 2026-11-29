@@ -113,14 +113,14 @@ Vesqira gives tools, not one group's pipeline. VGT.jl, ROHSA and ROHSA-LMC becom
 The refresh merged in #196 and the pull requests after it: palette, quiet buttons, field edges, and the board, viewer, reviewer, start and reports screens recomposed to the composition rules. Open:
 
 - [ ] A shared search picker (type to filter, then choose) for the report footer's Figure and Run inserts; `reports/InsertMenu` is a picker, not a menu, so it did not move onto `ui/ActionMenu`.
-- [ ] Reviewer page: a reply to an owner comment written before the reviewer's first comment has no name field of its own; it asks the reviewer to start a comment first.
-- [ ] Remaining boxes inside panels (composition rule 2): the reviewer page's tinted `.noteBox` callouts and the job panel frame on a board. The overlay add/edit form in `viewer/OverlayPanel` is now a hairline and space, not a box.
+- [x] Reviewer page: a reply to an owner comment now shows the same name field once the reviewer types in it and no name is known, then "Posting as <name> · Change name"; Reply waits for a name, so the old "Add your name first" error is gone.
+- [ ] Remaining boxes inside panels (composition rule 2): the job panel frame on a board, and the "Changed since" block in `review/Rounds.tsx`. The reviewer page's callouts are now plain text with an icon or a bold lead word (the access statement keeps its badge), and the overlay add/edit form in `viewer/OverlayPanel` is a hairline and space.
 - [x] Basis notes now lead with the first whole sentence (or, for a long one, its first clause up to a semicolon), never an ellipsis, with the full text behind the disclosure; `leadClause` became `leadSentence` and the overlay rows use `BasisNote`.
 - [ ] The notification bell's accent count bubble is the one count left tinted; decide whether it becomes plain text beside the bell.
 - [ ] Compare: the channel slider is now named after the map it sets ("Channel of hi_cube.fits"); still open, in `shell/Shell.tsx` `PaneHeader`: "Inspector shows this map" looks like the "Show in inspector" button beside it (make it plain text or a selected toggle), and the "Scalar" kind chip should be plain text.
 - [x] Inspector: Display and the orientation declaration selects now use the same label column as Coordinates; the histogram and colour bar stay full width and the two limits are a pair under one "Limits" label.
 - [x] "Also show as" now says the native rows keep the file's unit and frame, except m/s is written as km/s (or Hz as MHz), in quiet 12/16 help.
-- [ ] Reviewer page: decide whether Frozen and Valid until stay chips or become plain text in the meta line, which the reading scale asks for.
+- [x] Reviewer page: Frozen and Valid until are plain text in the quiet meta line ("Capture round · Frozen Nov 29, 2026, 9:10 PM · Valid until Dec 13, 2026"), no chips in the header.
 - [ ] Phone width: the 56px rail stays, and the two compare maps get about 235px each.
 
 An independent heuristic review of the before and after captures (Nielsen, 0 to 4 each) scored 22/40 before and 23/40 after the follow-ups: the boxes are gone, but the viewer and reports screens were not recomposed and the items above remain.
