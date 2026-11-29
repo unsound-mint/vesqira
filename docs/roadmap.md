@@ -112,7 +112,7 @@ Vesqira gives tools, not one group's pipeline. VGT.jl, ROHSA and ROHSA-LMC becom
 
 The refresh merged in #196 and the pull requests after it: palette, quiet buttons, field edges, and the board, viewer, reviewer, start and reports screens recomposed to the composition rules. Open:
 
-- [ ] A shared search picker (type to filter, then choose) for the report footer's Figure and Run inserts; `reports/InsertMenu` is a picker, not a menu, so it did not move onto `ui/ActionMenu`.
+- [x] A shared search picker (`ui/Picker`, React Aria Autocomplete over a Menu, lazy-loaded) now serves the report footer's Figure and Run inserts in place of the hand-built popover.
 - [ ] Reviewer page: a reply to an owner comment written before the reviewer's first comment has no name field of its own; it asks the reviewer to start a comment first.
 - [ ] Remaining boxes inside panels (composition rule 2): the reviewer page's tinted `.noteBox` callouts, the overlay add/edit form in `viewer/OverlayPanel`, and the job panel frame on a board.
 - [ ] `ui/Basis` `leadClause` still cuts helper text with an ellipsis on screens other than the orientation inspector.

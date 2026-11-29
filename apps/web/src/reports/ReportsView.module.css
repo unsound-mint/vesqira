@@ -373,15 +373,12 @@
   gap: var(--sp-6);
 }
 
-.adds,
-.insert {
-  position: relative;
+.adds {
   display: flex;
   gap: var(--sp-1);
 }
 
-.adds button,
-.insert > button {
+.adds button {
   display: inline-flex;
   gap: var(--sp-1);
   align-items: center;
@@ -395,31 +392,17 @@
   cursor: pointer;
 }
 
-.adds button:hover,
-.insert > button:hover,
-.insert > button[aria-expanded="true"] {
+.adds button:hover:not(:disabled),
+.adds button[aria-expanded="true"] {
   background: var(--bg-3);
   color: var(--text);
 }
 
-.menu {
-  position: absolute;
-  z-index: 5;
-  top: calc(100% + var(--sp-1));
-  left: 0;
-  display: grid;
-  gap: var(--sp-2);
-  width: min(420px, 80vw);
-  max-height: 360px;
-  padding: var(--sp-2);
-  overflow: auto;
-  border: var(--bw) solid var(--line-strong);
-  border-radius: var(--r-lg);
-  background: var(--bg-2);
-  box-shadow: var(--shadow);
+.adds button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
-.menu input,
 .linkBox {
   flex: 1;
   min-width: 0;
@@ -430,36 +413,6 @@
   background: var(--bg-1);
   color: var(--text);
   font-size: var(--text-sm);
-}
-
-.menu ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.menu li button {
-  display: flex;
-  gap: var(--sp-2);
-  align-items: center;
-  width: 100%;
-  min-height: var(--row);
-  padding: var(--sp-1) var(--sp-2);
-  border: 0;
-  border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--text);
-  font-size: var(--text-sm);
-  text-align: left;
-  cursor: pointer;
-}
-
-.menu li button:hover {
-  background: var(--bg-3);
-}
-
-.menu li button span:first-of-type {
-  flex: 1;
 }
 
 .backlinks h2 {
