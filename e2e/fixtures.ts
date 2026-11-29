@@ -106,6 +106,10 @@ export async function openShareForm(page: import("@playwright/test").Page): Prom
  * A no-op wherever the rail is a column. Choosing a surface closes the list again.
  */
 export async function openRailMenu(page: import("@playwright/test").Page): Promise<void> {
+  // decided by the viewport, not by whether the button is visible yet: right after a reload it may not be drawn
+  if ((page.viewportSize()?.width ?? Infinity) > 560) return;
   const surfaces = page.getByRole("button", { name: "Surfaces", exact: true });
-  if ((await surfaces.isVisible()) && (await surfaces.getAttribute("aria-expanded")) !== "true") await surfaces.click();
+  await expect(surfaces).toBeVisible();
+  if ((await surfaces.getAttribute("aria-expanded")) !== "true") await surfaces.click();
+  await expect(surfaces).toHaveAttribute("aria-expanded", "true");
 }
