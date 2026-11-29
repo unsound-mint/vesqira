@@ -16,28 +16,6 @@
   gap: var(--sp-2);
 }
 
-.field {
-  display: grid;
-  gap: var(--sp-1);
-}
-
-.label {
-  color: var(--text-2);
-  font-size: var(--text-sm);
-}
-
-.area {
-  width: 100%;
-  padding: var(--sp-2);
-  border: var(--bw) solid var(--field-line);
-  border-radius: var(--r-md);
-  background: var(--bg-2);
-  color: var(--text);
-  font-family: var(--font-data);
-  font-size: var(--text-sm);
-  resize: vertical;
-}
-
 .fig {
   display: grid;
   gap: var(--sp-1);

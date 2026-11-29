@@ -4,7 +4,7 @@ export { Button, IconButton, IconLink, LinkButton } from "./Button";
 export { ErrorReference } from "./ErrorReference";
 export { formatDay, formatWhen } from "./dates";
 export { formatDuration, parseTime, slurmLimitGloss } from "./duration";
-export { Checkbox, Switch, Select, Input, Slider } from "./Controls";
+export { Checkbox, Switch, Select, Input, TextArea, Slider } from "./Controls";
 export { FilterBox } from "./FilterBox";
 export type { Vocabulary, VocabKey } from "./FilterBox";
 export { Icon } from "./Icon";

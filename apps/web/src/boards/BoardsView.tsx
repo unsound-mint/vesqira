@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { Archive, ArchiveRestore, ArrowDown, ArrowUp, ChevronDown, HardDriveDownload, LayoutGrid, MoreHorizontal, Plus, Printer, RotateCcw, Share2, Trash2 } from "lucide-react";
-import { AccessBadge, Button, Checkbox, Icon, IconButton, Input, Select, formatWhen } from "../ui";
+import { AccessBadge, Button, Checkbox, Icon, IconButton, Input, Select, TextArea, formatWhen } from "../ui";
 import type { ActionMenuEntry } from "../ui/ActionMenu";
 import { addToBoard, createBoard, figurePreviewUrl, getBoard, listBoards, listSnapshots, publish, revokeSnapshot, snapshotComments, ownerReply, preflight, OUTCOME_TEXT } from "../api/boards";
 import { boardStack, moveItem, removeItem, resolveComment, setNote } from "../undo/boardCommands";
@@ -347,10 +347,7 @@ export function BoardsView({ onCompare, newer }: { onCompare?: (datasetIdA: numb
                   {job.state === "unknown" ? <p className={s.cap}>This job is no longer in the catalog. Remove the panel.</p> : null}
                 </>
               ) : null}
-              <label className={s.noteLabel}>
-                Note for the reviewer
-                <textarea key={`${it.position}:${it.note}`} className={s.area} rows={2} defaultValue={it.note} maxLength={2000} onBlur={(e) => { if (e.target.value !== it.note) void run(() => setNote(board.id, board, it.position, e.target.value)); }} />
-              </label>
+              <TextArea key={`${it.position}:${it.note}`} label="Note for the reviewer" rows={2} defaultValue={it.note} maxLength={2000} onBlur={(e) => { if (e.target.value !== it.note) void run(() => setNote(board.id, board, it.position, e.target.value)); }} />
               {f ? <Checkbox label="Compare" aria-label={`Compare ${f.title}`} checked={ticked.includes(it.position)} onChange={(e) => tick(it.position, e.target.checked)} /> : null}
               {/* icon buttons, each named and with a tooltip, and one Export menu (PNG, SVG); whatever "Draw again" or "Export SVG" opens takes its own line at the end of the row */}
               <div className={s.acts}>
@@ -373,10 +370,7 @@ export function BoardsView({ onCompare, newer }: { onCompare?: (datasetIdA: numb
           <p className={s.note}>Sharing freezes the board as it is now. A reviewer sees the frozen pictures, captions, notes and provenance, and can comment. They never receive the data, file paths or any credential.</p>
           <div className={s.shareForm}>
             <Input label="Label" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Draft for the group meeting" />
-            <label className={s.noteLabel}>
-              What should the reviewer look at?
-              <textarea className={s.area} rows={2} maxLength={1000} value={question} onChange={(e) => { setQuestion(e.target.value); setPre(null); }} placeholder="e.g. Is the stretch hiding the edge of the structure?" />
-            </label>
+            <TextArea label="What should the reviewer look at?" rows={2} maxLength={1000} value={question} onChange={(e) => { setQuestion(e.target.value); setPre(null); }} placeholder="e.g. Is the stretch hiding the edge of the structure?" />
             {snaps.some((x) => !x.revoked && !x.supersededBy) ? (
               <>
                 <Checkbox label="This replaces the previous shared version" checked={replaces} onChange={(e) => setReplaces(e.target.checked)} />

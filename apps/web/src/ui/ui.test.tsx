@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { ResizeHandle, Section, Switch } from ".";
+import { ResizeHandle, Section, Switch, TextArea } from ".";
 
 function Harness({ start = 280 }: { start?: number }) {
   const [v, setV] = useState(start);
@@ -90,5 +90,25 @@ describe("Switch", () => {
     sw.focus();
     await user.keyboard(" ");
     expect(sw).toBeChecked();
+  });
+});
+
+describe("TextArea", () => {
+  it("takes its accessible name from the label and keeps the caller props", async () => {
+    const user = userEvent.setup();
+    render(<TextArea label="Note" description="Plain text" maxLength={5} placeholder="why" />);
+    const box = screen.getByRole("textbox", { name: "Note" });
+    expect(box).toHaveAccessibleDescription("Plain text");
+    expect(box).toHaveAttribute("maxlength", "5");
+    expect(box).toHaveAttribute("rows", "3");
+    await user.type(box, "abcdefg");
+    expect(box).toHaveValue("abcde");
+  });
+
+  it("is named by aria-label when there is no visible label and keeps a caller id", () => {
+    render(<TextArea aria-label="Reply to Ana" id="mine" rows={2} />);
+    const box = screen.getByRole("textbox", { name: "Reply to Ana" });
+    expect(box).toHaveAttribute("id", "mine");
+    expect(box).toHaveAttribute("rows", "2");
   });
 });

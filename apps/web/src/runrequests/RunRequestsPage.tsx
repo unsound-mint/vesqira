@@ -6,7 +6,7 @@ import { listPushed } from "../api/push";
 import type { PushedSummary } from "../api/push";
 import { boundText, declineRunRequest, fileRunRequest, getRunRequest, hours, isOpen, listRunInboxes, listRunRequests, noteRunRequest, previewRunRequest, stateText, withdrawRunRequest } from "../api/runRequests";
 import type { GrantOffer, RelayResources, RunInbox, RunRequest, RunRequestDetail, RunRequestFile, RunRequestPreview, TemplateBounds } from "../api/runRequests";
-import { Button, Input, LinkButton, Select, formatWhen, formatDay } from "../ui";
+import { Button, Input, LinkButton, Select, TextArea, formatWhen, formatDay } from "../ui";
 import { useCan } from "../account/permissions";
 import s from "../account/Account.module.css";
 import r from "./RunRequests.module.css";
@@ -208,10 +208,7 @@ function RequestForm({ inboxes, runs, onFiled }: { inboxes: RunInbox[]; runs: Pu
                 </Select>
               ) : null}
               <Input label="Expires after (days, 1 to 30)" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} />
-              <label className={r.area}>
-                Note (plain text, at most 4000 characters)
-                <textarea value={note} maxLength={4000} onChange={(e) => setNote(e.target.value)} />
-              </label>
+              <TextArea label="Note (plain text, at most 4000 characters)" value={note} maxLength={4000} onChange={(e) => setNote(e.target.value)} />
             </>
           ) : null}
           {error ? <p className={s.error} role="alert">{error}</p> : null}
@@ -270,10 +267,7 @@ function RequestDetail({ detail, me, onChange }: { detail: RunRequestDetail; me:
         {detail.events.map((ev, i) => <li key={i} className={s.note}>{formatWhen(ev.at)} {ev.name || ev.actor}: {ev.event}{ev.detail ? `, ${ev.detail}` : ""} ({ev.via})</li>)}
       </ol>
       {error ? <p className={s.error} role="alert">{error}</p> : null}
-      <label className={r.area}>
-        Note
-        <textarea value={text} maxLength={4000} onChange={(e) => setText(e.target.value)} />
-      </label>
+      <TextArea label="Note" value={text} maxLength={4000} onChange={(e) => setText(e.target.value)} />
       <div className={s.row}>
         <Button disabled={!text.trim()} onClick={() => run(noteRunRequest(q.id, text))}>Add note</Button>
         {open && q.requester === me ? <Button onClick={() => run(withdrawRunRequest(q.id))}>Withdraw</Button> : null}

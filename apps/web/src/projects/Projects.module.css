@@ -235,20 +235,6 @@
   font-size: var(--text-xs);
 }
 
-.area {
-  width: 100%;
-  min-height: 240px;
-  padding: var(--sp-2) var(--sp-3);
-  border: var(--bw) solid var(--field-line);
-  border-radius: var(--r-md);
-  background: var(--bg-2);
-  color: var(--text);
-  font-family: var(--font-data);
-  font-size: var(--text-xs);
-  line-height: var(--lh-sm);
-  resize: vertical;
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;

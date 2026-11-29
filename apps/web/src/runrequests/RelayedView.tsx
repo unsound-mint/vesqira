@@ -4,7 +4,7 @@ import { listRuns } from "../api/runs";
 import type { Run } from "../api/runs";
 import { approveRelayed, declineRelayed, detachRelayed, draftRelayed, getRelayed, grantFellBack, grantStateText, stateText } from "../api/runRequests";
 import type { Relayed, RelayedDetail } from "../api/runRequests";
-import { Button, Checkbox, Input, Select, formatWhen } from "../ui";
+import { Button, Checkbox, Input, Select, TextArea, formatWhen } from "../ui";
 import s from "../account/Account.module.css";
 import r from "./RunRequests.module.css";
 
@@ -139,10 +139,7 @@ function DraftForm({ relayed, runs, onDrafted, onError }: { relayed: Relayed; ru
         <option value="">{relayed.request.base ? "The run it was based on, if this computer knows it" : "Choose a run"}</option>
         {runs.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
       </Select>
-      <label className={r.area}>
-        Settings to change, one &ldquo;key = value&rdquo; per line (only what the inbox allows is accepted)
-        <textarea value={changes} onChange={(e) => setChanges(e.target.value)} />
-      </label>
+      <TextArea label="Settings to change, one “key = value” per line (only what the inbox allows is accepted)" mono value={changes} onChange={(e) => setChanges(e.target.value)} />
       <div className={r.grid}>
         <Input label="CPUs (lower only)" inputMode="numeric" value={cpus} onChange={(e) => setCpus(e.target.value)} />
         <Input label="Memory GiB (lower only)" inputMode="numeric" value={mem} onChange={(e) => setMem(e.target.value)} />
@@ -218,10 +215,7 @@ function Actions({ relayed, onError, onDone }: { relayed: Relayed; onError: (m: 
   return (
     <fieldset className={s.form}>
       <legend className={s.note}>Not running it</legend>
-      <label className={r.area}>
-        Note to the requester (sent with a decline)
-        <textarea value={note} maxLength={4000} onChange={(e) => setNote(e.target.value)} />
-      </label>
+      <TextArea label="Note to the requester (sent with a decline)" value={note} maxLength={4000} onChange={(e) => setNote(e.target.value)} />
       <div className={s.row}>
         <Button variant="danger" disabled={!note.trim()} onClick={() => run(declineRelayed(relayed.id, note), "Declined.")}>Decline with this note</Button>
         {relayed.localState === "draft" ? <Button onClick={() => run(detachRelayed(relayed.id), "Detached: the draft is now your own job.")}>Detach the draft as my own job</Button> : null}

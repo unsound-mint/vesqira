@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { ChevronDown } from "lucide-react";
 import { Icon } from "./Icon";
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
+import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import s from "./Controls.module.css";
 
 /** Native checkbox, restyled: forms, labels and screen readers keep working. */
@@ -55,6 +55,33 @@ export function Input({ label, hint, description, "aria-describedby": extra, ...
       <label htmlFor={id} className={s.label}>{label}</label>
       <input id={id} className={s.input} aria-describedby={described || undefined} {...rest} />
       {hint ? <span id={hintId} className={s.hint}>= {hint}</span> : null}
+      {description ? <span id={descId} className={s.hint}>{description}</span> : null}
+    </div>
+  );
+}
+
+type TextAreaProps = {
+  description?: string;
+  /** Geist Mono at 12/16 for code, scripts and one-item-per-line lists; prose stays sans. */
+  mono?: boolean;
+} & TextareaHTMLAttributes<HTMLTextAreaElement> &
+  ({ label: string } | { label?: undefined; "aria-label": string });
+
+/**
+ * Multi-line field with the label over it, like `Input`. A field with no visible label (a reply box under a message, where the
+ * message is the label) takes `aria-label` instead; one of the two is required, so the field always has an accessible name.
+ * `description` is a plain sentence under the field, read with it. Three rows unless the caller gives `rows`; the field resizes
+ * vertically only.
+ */
+export function TextArea({ label, description, mono = false, rows = 3, id: given, className, "aria-describedby": extra, ...rest }: TextAreaProps) {
+  const auto = useId();
+  const id = given ?? auto;
+  const descId = `${id}-desc`;
+  const described = [description ? descId : "", extra ?? ""].filter(Boolean).join(" "); // a caller's own description is added, never replaces this one
+  return (
+    <div className={s.field}>
+      {label ? <label htmlFor={id} className={s.label}>{label}</label> : null}
+      <textarea id={id} rows={rows} className={[s.area, mono ? s.mono : "", className ?? ""].filter(Boolean).join(" ")} aria-describedby={described || undefined} {...rest} />
       {description ? <span id={descId} className={s.hint}>{description}</span> : null}
     </div>
   );
