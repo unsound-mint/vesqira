@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Compat, Header, ImageDataset } from "../api/catalog";
-import { CompareBar, linkState } from "./CompareBar";
+import { CompareBar, ComparePicker, linkState } from "./CompareBar";
 import type { CompatState, LinkControls } from "./CompareBar";
 import { defaultPrefs, linkGroup, linkPills } from "../scene/link";
 
@@ -19,7 +19,7 @@ describe("comparing maps", () => {
 
   it("offers the other datasets and picks one", async () => {
     const picked: (number | null)[] = [];
-    render(<CompareBar datasets={all} selectedId={1} compareId={null} onChange={(id) => picked.push(id)} state={{ status: "idle" }} />);
+    render(<ComparePicker datasets={all} selectedId={1} compareId={null} onChange={(id) => picked.push(id)} />);
     const sel = screen.getByLabelText("Compare with");
     expect(Array.from((sel as HTMLSelectElement).options).map((o) => o.text)).toEqual(["Nothing", "b.fits", "c.fits"]);
     await userEvent.selectOptions(sel, "2");
@@ -27,7 +27,7 @@ describe("comparing maps", () => {
   });
 
   it("says nothing is resampled and lists every reason when the grids differ", async () => {
-    render(<CompareBar datasets={all} selectedId={1} compareId={2} onChange={() => {}} state={ready({ compatible: false, reasons: ["axis 1 step differs", "celestial frame (RADESYS) differs or is unresolved"], channelLink: { ok: true, reason: "" } })} />);
+    render(<CompareBar compareId={2} state={ready({ compatible: false, reasons: ["axis 1 step differs", "celestial frame (RADESYS) differs or is unresolved"], channelLink: { ok: true, reason: "" } })} />);
     expect(screen.getByText(/not linked, nothing is resampled/)).toBeInTheDocument();
     await userEvent.click(screen.getByText("Why (2)"));
     expect(screen.getByText("axis 1 step differs")).toBeVisible();
@@ -44,7 +44,7 @@ describe("comparing maps", () => {
 
     it("different grids are not linked until the person links them by WCS", async () => {
       const patches: unknown[] = [];
-      render(<CompareBar datasets={all} selectedId={1} compareId={2} onChange={() => {}} state={ready(different)} link={controls({}, false, (p) => patches.push(p))} />);
+      render(<CompareBar compareId={2} state={ready(different)} link={controls({}, false, (p) => patches.push(p))} />);
       expect(screen.getByText(/not linked, nothing is resampled/)).toBeInTheDocument();
       await userEvent.click(screen.getByRole("button", { name: "Link by WCS" }));
       expect(patches).toEqual([{ wcs: true, members: { a: true, b: true } }]);
@@ -56,7 +56,7 @@ describe("comparing maps", () => {
       const prefs = defaultPrefs();
       const group = linkGroup(prefs, true, why)!;
       const idle = { status: "idle" as const };
-      render(<CompareBar datasets={all} selectedId={1} compareId={2} onChange={() => {}} state={ready({ compatible: true, reasons: [], channelLink: { ok: false, reason: why } })} link={{ group, prefs, onPrefs: () => {}, pills: linkPills(group, idle, idle), channelLine: null }} />);
+      render(<CompareBar compareId={2} state={ready({ compatible: true, reasons: [], channelLink: { ok: false, reason: why } })} link={{ group, prefs, onPrefs: () => {}, pills: linkPills(group, idle, idle), channelLine: null }} />);
       expect(screen.getByText(`Same grid: cursor linked; channel link refused: ${why}`)).toBeInTheDocument();
       expect(screen.getByLabelText("Channel")).not.toBeChecked();
       expect(screen.getByLabelText("Channel")).toBeDisabled();
@@ -65,7 +65,7 @@ describe("comparing maps", () => {
 
     it("a linked pair shows its name, facets and one Unlink per pane; the same-grid pill keeps its words", async () => {
       const patches: Record<string, unknown>[] = [];
-      render(<CompareBar datasets={all} selectedId={1} compareId={2} onChange={() => {}} state={ready({ compatible: true, reasons: [], channelLink: { ok: true, reason: "" } })} link={controls({}, true, (p) => patches.push(p))} />);
+      render(<CompareBar compareId={2} state={ready({ compatible: true, reasons: [], channelLink: { ok: true, reason: "" } })} link={controls({}, true, (p) => patches.push(p))} />);
       expect(screen.getByText("Same grid: cursor and channel are linked")).toBeInTheDocument();
       const box = screen.getByRole("group", { name: "Link group" });
       expect(box).toBeInTheDocument();
@@ -80,7 +80,7 @@ describe("comparing maps", () => {
 
     it("after a pane leaves, the pair says so and can be linked again", async () => {
       const patches: unknown[] = [];
-      render(<CompareBar datasets={all} selectedId={1} compareId={2} onChange={() => {}} state={ready({ compatible: true, reasons: [], channelLink: { ok: true, reason: "" } })} link={controls({ members: { a: false, b: true } }, true, (p) => patches.push(p))} />);
+      render(<CompareBar compareId={2} state={ready({ compatible: true, reasons: [], channelLink: { ok: true, reason: "" } })} link={controls({ members: { a: false, b: true } }, true, (p) => patches.push(p))} />);
       expect(screen.getByText("Not linked: a pane left the group")).toBeInTheDocument();
       await userEvent.click(screen.getByRole("button", { name: "Link again" }));
       expect(patches).toEqual([{ members: { a: true, b: true } }]);
@@ -90,7 +90,7 @@ describe("comparing maps", () => {
       const prefs = { ...defaultPrefs(), wcs: true };
       const group = linkGroup(prefs, false)!;
       const pills = [{ text: "Linked by WCS: frames ICRS↔Galactic (astropy), cursor within 0.03 px in this view", tone: "ok" as const }];
-      render(<CompareBar datasets={all} selectedId={1} compareId={2} onChange={() => {}} state={ready(different)} link={{ group, prefs, onPrefs: () => {}, pills, channelLine: "B channel 41 is 0.12 km/s from A's 8 km/s" }} />);
+      render(<CompareBar compareId={2} state={ready(different)} link={{ group, prefs, onPrefs: () => {}, pills, channelLine: "B channel 41 is 0.12 km/s from A's 8 km/s" }} />);
       expect(screen.getByText(/Linked by WCS: frames ICRS↔Galactic \(astropy\)/)).toBeInTheDocument();
       expect(screen.getByRole("status")).toHaveTextContent("B channel 41 is 0.12 km/s from A's 8 km/s");
     });

@@ -1,8 +1,36 @@
+/* the picker is a prefix label and a select: short, so it never takes the header's row beyond its 40px */
+.picker {
+  --field-label-w: auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: calc(var(--sp-10) * 8);
+}
+
+/* below phone width the prefix goes (the select keeps "Compare with" as its accessible name) so the row still fits */
+@media (width <= 560px) {
+  .picker {
+    max-width: calc(var(--sp-10) * 4);
+  }
+
+  .picker > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .picker label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .bar {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-3);
-  align-items: flex-end;
+  align-items: center;
   padding: var(--sp-2) var(--sp-3);
   border-bottom: var(--bw) solid var(--line);
   background: var(--bg-1);

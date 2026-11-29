@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LIMITS, parseLayout } from "./useLayout";
 import { Shell } from "./Shell";
@@ -102,5 +102,57 @@ describe("Shell on a narrow screen", () => {
     expect(explorer()).not.toHaveAttribute("hidden");
     await user.click(await screen.findByRole("button", { name: /a\.fits/ }));
     await waitFor(() => expect(explorer()).toHaveAttribute("hidden"));
+  });
+});
+
+const pressedInRail = () => within(screen.getByRole("navigation", { name: "Workbench" })).getAllByRole("button").filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.getAttribute("aria-label"));
+
+describe("Shell rail and status bar", () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => vi.unstubAllGlobals());
+
+  function stubOneDataset() {
+    const dataset = { id: 7, path: "/d/a.fits", name: "a.fits", sizeBytes: 10, modifiedAt: "", addedAt: "", hostId: 0, interpretation: null, nature: "", unitDeclaration: null,
+      header: { naxis: 2, bitpix: -32, bunit: null, bunit_status: "unresolved", specsys: null, radesys: null, axes: [] } };
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      const body = { datasets: [dataset], runs: [], hosts: [], jobs: [], projects: [], notifications: [], unread: 0, boards: [] };
+      // only the catalog's lists and the boards list are answered; a page's other requests are refused, which each page shows as an error
+      if (url.startsWith("/api/datasets/") || !/^\/api\/(datasets|runs|hosts|jobs|projects|notifications|boards)\b/.test(url)) return new Response(JSON.stringify({ error: "not in this test" }), { status: 404, headers: { "Content-Type": "application/json" } });
+      return new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+    }));
+  }
+
+  it("marks exactly one rail button as current, and it follows the surface", async () => {
+    const user = userEvent.setup();
+    stubOneDataset();
+    localStorage.setItem("vesqira.layout.v1", JSON.stringify({ sideOpen: true, inspOpen: true, timelineOpen: true }));
+    render(<Shell />);
+    expect(pressedInRail()).toEqual(["Open project…"]); // nothing open yet: the way in is the Open project page
+    await user.click(await screen.findByRole("button", { name: /a\.fits/ }));
+    await waitFor(() => expect(pressedInRail()).toEqual(["Explorer"]));
+    for (const name of ["Boards", "Reports", "Jobs", "Results table", "Compare a family of maps"]) {
+      await user.click(within(screen.getByRole("navigation", { name: "Workbench" })).getByRole("button", { name }));
+      expect(pressedInRail(), name).toEqual([name]);
+    }
+    const explorerButton = () => within(screen.getByRole("navigation", { name: "Workbench" })).getByRole("button", { name: "Explorer" });
+    await user.click(explorerButton()); // from a page the Explorer button goes back to the viewer
+    expect(pressedInRail()).toEqual(["Explorer"]);
+    await user.click(explorerButton()); // at home it toggles the panel; the panel's own state is the status bar's toggle
+    expect(explorer()).toHaveAttribute("hidden");
+    expect(pressedInRail()).toEqual(["Explorer"]);
+  });
+
+  it("shows the viewer's state in the status bar only while the viewer is the surface", async () => {
+    const user = userEvent.setup();
+    stubOneDataset();
+    render(<Shell />);
+    await user.click(await screen.findByRole("button", { name: /a\.fits/ }));
+    const status = () => screen.getByRole("contentinfo");
+    await waitFor(() => expect(status()).toHaveTextContent(/Reading layout|flagged|No dataset/));
+    for (const name of ["Boards", "Reports", "Jobs"]) {
+      await user.click(within(screen.getByRole("navigation", { name: "Workbench" })).getByRole("button", { name }));
+      expect(status(), name).not.toHaveTextContent(/Reading layout|flagged|No dataset/);
+      expect(within(status()).getAllByRole("button", { name: /Toggle/ })).toHaveLength(3); // the panel toggles belong to every surface
+    }
   });
 });

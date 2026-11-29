@@ -23,19 +23,23 @@ export function Switch({ label, ...rest }: { label: ReactNode } & Omit<InputHTML
   );
 }
 
-/** `description` is a plain sentence under the field, read with it. */
-export function Select({ label, description, children, "aria-describedby": extra, ...rest }: { label: string; description?: string } & SelectHTMLAttributes<HTMLSelectElement>) {
+/**
+ * `description` is a plain sentence under the field, read with it. `inline` puts the label beside the field instead of over it
+ * (tool panels and toolbars, design-system rule 4): the label column is `--field-label-w`, 96px unless a parent sets another width
+ * (`auto` for a short prefix in a toolbar). The label stays the select's accessible name either way.
+ */
+export function Select({ label, description, inline = false, children, "aria-describedby": extra, ...rest }: { label: string; description?: string; inline?: boolean } & SelectHTMLAttributes<HTMLSelectElement>) {
   const id = useId();
   const descId = `${id}-desc`;
   const described = [description ? descId : "", extra ?? ""].filter(Boolean).join(" "); // a caller's own description is added, never replaces this one
   return (
-    <div className={s.field}>
-      <label htmlFor={id} className={s.label}>{label}</label>
+    <div className={inline ? s.fieldInline : s.field}>
+      <label htmlFor={id} className={inline ? s.labelInline : s.label}>{label}</label>
       <div className={s.selectWrap}>
         <select id={id} className={s.select} aria-describedby={described || undefined} {...rest}>{children}</select>
         <span className={s.chevron}><Icon icon={ChevronDown} /></span>
       </div>
-      {description ? <span id={descId} className={s.hint}>{description}</span> : null}
+      {description ? <span id={descId} className={inline ? s.hintInline : s.hint}>{description}</span> : null}
     </div>
   );
 }
