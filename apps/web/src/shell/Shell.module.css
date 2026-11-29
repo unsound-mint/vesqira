@@ -276,6 +276,7 @@
   display: flex;
   gap: var(--sp-2);
   align-items: center;
+  min-height: calc(var(--ctl-sm) + 2 * var(--sp-1) + var(--bw)); /* both panes' headers stay one height, with or without the "Show in inspector" button */
   padding: var(--sp-1) var(--sp-3);
   background: var(--bg-1);
   border-bottom: var(--bw) solid var(--line);

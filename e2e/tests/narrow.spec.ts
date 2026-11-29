@@ -32,6 +32,7 @@ for (const width of [390, 600, 800]) {
         // a layout saved on a wide screen says the explorer is open
         await page.reload();
         await openRailMenu(page); // at 390 px the rail is a list behind "Surfaces"
+        if (width === 390 && name === DESTINATIONS[0]) await page.screenshot({ path: path.join(SHOTS, `narrow-surfaces-${scheme}.png`) });
         const rail = page.getByRole("button", { name, exact: true });
         if (name === "Terminal" && !(await rail.count())) continue;
         await rail.click();
