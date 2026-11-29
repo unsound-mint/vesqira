@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, RotateCcw, X } from "lucide-react";
 import * as api from "../api/reports";
 import type { ReportView, ThreadComment } from "../api/reports";
-import { Button, Icon } from "../ui";
+import { Button, Icon, TextArea } from "../ui";
 import type { DocBlock } from "./Document";
 import { plainText } from "./markdown";
 import { relTime } from "./time";
@@ -110,7 +110,7 @@ function Thread({ thread, replies, quote, active, onSelect, view, onChanged }: {
       {drafts.map((d) => (
         <div key={d.id} className={s.draftReply}>
           <div className={s.msgHead}><strong>Draft reply</strong><span>by {d.author === "agent" ? "the agent" : "you"} · not sent</span></div>
-          <textarea value={edits[d.id] ?? d.body} onChange={(e) => setEdits({ ...edits, [d.id]: e.target.value })} rows={3} aria-label="Draft reply" />
+          <TextArea aria-label="Draft reply" value={edits[d.id] ?? d.body} onChange={(e) => setEdits({ ...edits, [d.id]: e.target.value })} rows={3} />
           <div className={s.row}>
             <Button variant="primary" disabled={busy} onClick={() => void run(() => api.sendDraft(d.id, edits[d.id]))}>Send</Button>
             <button type="button" className={s.ghost} disabled={busy} onClick={() => void run(() => api.discardDraft(d.id))}>Discard</button>
@@ -124,7 +124,7 @@ function Thread({ thread, replies, quote, active, onSelect, view, onChanged }: {
         </div>
       ) : (
         <>
-          <textarea className={s.replyBox} value={text} placeholder="Reply" rows={2} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && text.trim()) void run(async () => { await api.replyTo(thread.id, text); setText(""); }); }} aria-label={`Reply to ${thread.author}`} />
+          <TextArea aria-label={`Reply to ${thread.author}`} value={text} placeholder="Reply" rows={2} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && text.trim()) void run(async () => { await api.replyTo(thread.id, text); setText(""); }); }} />
           <div className={s.row}>
             <Button disabled={busy || !text.trim()} onClick={() => void run(async () => { await api.replyTo(thread.id, text); setText(""); })}>Reply</Button>
             <button type="button" className={s.ghost} disabled={busy} onClick={() => void run(() => api.resolveThread(thread.id, true))}><Icon icon={Check} />Resolve</button>

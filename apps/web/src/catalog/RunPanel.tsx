@@ -1,6 +1,6 @@
 import type { Run } from "../api/runs";
 import { useEffect, useState } from "react";
-import { Button, Pill, Select } from "../ui";
+import { Button, Pill, Select, TextArea } from "../ui";
 import { runReviewHistory, setRunReview } from "../api/runs";
 import type { RunReview, RunReviewRevision } from "../api/runs";
 import s from "./RunPanel.module.css";
@@ -134,10 +134,7 @@ export function Assessment({ run }: { run: Run }) {
       <Select label="Interpretation" value={rv.interpretation} onChange={(e) => save({ ...rv, interpretation: e.target.value as RunReview["interpretation"] })}>
         {Object.entries(INTERP).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
       </Select>
-      <label className={s.note}>
-        Note (limitations, coverage)
-        <textarea className={s.area} rows={2} maxLength={500} defaultValue={rv.note} onBlur={(e) => { if (e.target.value !== rv.note) void save({ ...rv, note: e.target.value }); }} />
-      </label>
+      <TextArea label="Note (limitations, coverage)" rows={2} maxLength={500} defaultValue={rv.note} onBlur={(e) => { if (e.target.value !== rv.note) void save({ ...rv, note: e.target.value }); }} />
       {msg ? <p className={s.note} role="status">{msg}</p> : null}
       {history.length > 1 ? (
         <details>

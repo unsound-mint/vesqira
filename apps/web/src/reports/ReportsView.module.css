@@ -607,19 +607,6 @@
   border-radius: var(--r-md);
 }
 
-.draftReply textarea,
-.replyBox {
-  width: 100%;
-  padding: var(--sp-2);
-  border: var(--bw) solid var(--field-line);
-  border-radius: var(--r-md);
-  background: var(--bg-2);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-sm);
-  resize: vertical;
-}
-
 .row {
   display: flex;
   flex-wrap: wrap;

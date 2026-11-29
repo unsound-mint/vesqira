@@ -375,27 +375,6 @@
   gap: var(--sp-2);
 }
 
-.composeLabel {
-  display: grid;
-  gap: var(--sp-2);
-  color: var(--text-2);
-  font-size: var(--text-sm);
-  line-height: var(--lh-sm);
-}
-
-.area {
-  width: 100%;
-  padding: var(--sp-2) var(--sp-3);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-md);
-  background: var(--bg-2);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-md);
-  line-height: var(--lh-md);
-  resize: vertical;
-}
-
 .actions {
   display: flex;
   justify-content: flex-end;

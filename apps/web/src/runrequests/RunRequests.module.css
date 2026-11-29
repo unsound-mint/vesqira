@@ -6,24 +6,6 @@
   align-items: start;
 }
 
-.area {
-  display: grid;
-  gap: var(--sp-1);
-  color: var(--text-2);
-  font-size: var(--text-xs);
-}
-
-.area textarea {
-  min-height: 80px;
-  padding: var(--sp-2);
-  border: var(--bw) solid var(--field-line);
-  border-radius: var(--r-md);
-  background: var(--bg-2);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-md);
-}
-
 .script {
   margin: 0;
   padding: var(--sp-3);

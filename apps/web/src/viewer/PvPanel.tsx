@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
-import { Button, Input, Select } from "../ui";
+import { Button, Input, Select, TextArea } from "../ui";
 import { getPv } from "../api/channelmaps";
 import type { PvDiagram } from "../api/channelmaps";
 import { ApiError, newRequestId, isAbort } from "../api/http";
@@ -223,10 +223,7 @@ export function PvPanel({ v }: { v: Viewer }) {
   return (
     <div className={s.wrap}>
       <p className={s.note}>{path ? `Path of ${path.points.length} vertices, ${Number(pathLength(path.points).toFixed(1))} pixels long.` : "Choose the Line tool in the Region section and drag on the image, or enter the vertices below."}</p>
-      <div className={s.field}>
-        <label htmlFor="pv-vertices" className={s.label}>Vertices (x, y per line; pixel numbers from 1)</label>
-        <textarea id="pv-vertices" className={s.area} rows={3} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} />
-      </div>
+      <TextArea id="pv-vertices" label="Vertices (x, y per line; pixel numbers from 1)" mono rows={3} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} />
       {textError ? <p role="alert" className={s.err}>{textError}</p> : null}
       <div className={s.fields}>
         <Input label="Width" inputMode="decimal" value={width} onChange={(e) => changeWidth(e.target.value)} />

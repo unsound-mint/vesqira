@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ProjectSummary } from "../api/projects";
-import { Button } from "../ui";
+import { Button, TextArea } from "../ui";
 import { bytes } from "../catalog/format";
 import { location, NO_PROJECT_FILE, num } from "./format";
 import { ScanStatus } from "./ScanStatus";
@@ -114,8 +114,7 @@ export function FirstLook({ project, hostName, onWrite, onUseWithout, onCancel }
               )
             ) : (
               <>
-                <label className={s.areaLabel} htmlFor="toml-text">Editable before it is written</label>
-                <textarea id="toml-text" className={s.area} spellCheck={false} rows={14} value={text} onChange={(e) => { setText(e.target.value); setEdited(true); }} />
+                <TextArea id="toml-text" label="Editable before it is written" mono spellCheck={false} rows={14} value={text} onChange={(e) => { setText(e.target.value); setEdited(true); }} />
                 {err ? <p role="alert" className={s.err}>{err}</p> : null}
                 <div className={s.actions}>
                   <Button variant="primary" disabled={busy || onHost || !project.scanned} onClick={() => void write()}>{busy ? "Writing…" : "Write it to the project"}</Button>

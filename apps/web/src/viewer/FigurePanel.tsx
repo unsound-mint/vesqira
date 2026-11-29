@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Checkbox, Input, Select } from "../ui";
+import { Button, Checkbox, Input, Select, TextArea } from "../ui";
 import { compassNote, usableCompass } from "../ui/Compass";
 import type { Dataset } from "../api/catalog";
 import { createBoard, listBoards } from "../api/boards";
@@ -90,10 +90,7 @@ export function FigurePanel({ v, dataset, datasets }: { v: Viewer; dataset: Data
         </Select>
       ) : null}
       <Input label="Title" placeholder={defaultTitle} value={title} onChange={(e) => setTitle(e.target.value)} />
-      <div className={s.field}>
-        <label htmlFor="fig-caption" className={s.label}>Caption (optional)</label>
-        <textarea id="fig-caption" className={s.area} rows={3} value={caption} maxLength={2000} onChange={(e) => setCaption(e.target.value)} />
-      </div>
+      <TextArea id="fig-caption" label="Caption (optional)" rows={3} value={caption} maxLength={2000} onChange={(e) => setCaption(e.target.value)} />
       {kind !== "spectrum" ? (
         usableCompass(view.compass) ? (
           <Checkbox label="North and east arrows" checked={compass} onChange={(e) => setCompass(e.target.checked)} />
