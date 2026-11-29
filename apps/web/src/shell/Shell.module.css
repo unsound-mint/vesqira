@@ -345,7 +345,7 @@
     display: none;
   }
 
-  /* tabs, picker and the two undo icons share 318px: tighter tabs leave the picker room for "Nothing" */
+  /* tabs, picker and the two undo icons share 318px: tighter tabs leave the picker room for "No comparison" */
   .canvasHead {
     gap: var(--sp-1);
     padding: 0 var(--sp-2);

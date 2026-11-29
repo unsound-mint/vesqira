@@ -11,11 +11,12 @@
   list-style: none;
 }
 
-/* no card inside a panel (design-system.md, rule 2): rows are told apart by one hairline, and the row being edited by an accent edge */
+/* no card inside a panel (design-system.md, rule 2): rows are told apart by one hairline, and the row being edited by the selection tint TreeRow uses */
 .row {
   display: grid;
   gap: var(--sp-1);
-  padding: var(--sp-2) 0;
+  padding: var(--sp-2);
+  border-radius: var(--r-md);
 }
 
 .row + .row {
@@ -23,8 +24,7 @@
 }
 
 .row[aria-current="true"] {
-  padding-left: var(--sp-2);
-  border-left: 2px solid var(--accent);
+  background: var(--accent-bg);
 }
 
 .head {
