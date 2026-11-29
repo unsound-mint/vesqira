@@ -936,63 +936,18 @@
   color: var(--text-3);
 }
 
-/* the page menu */
-.pageMenu {
-  position: relative;
-}
-
-.pageMenu .menu {
-  right: 0;
-  left: auto;
-  width: min(340px, 80vw);
-}
-
-.field {
-  display: grid;
-  gap: var(--sp-1);
-  color: var(--text-2);
-  font-size: var(--text-sm);
-}
-
-.field select {
-  height: var(--ctl-md);
-  padding: 0 var(--sp-2);
-  border: var(--bw) solid var(--field-line);
-  border-radius: var(--r-md);
-  background: var(--bg-1);
-  color: var(--text);
-  font: inherit;
-}
-
-.confirmText {
-  margin: 0;
-  color: var(--text);
-  font-size: var(--text-sm);
-  line-height: var(--lh-sm);
-}
-
-.primarySm,
 .danger {
   height: var(--ctl-sm);
   padding: 0 var(--sp-3);
   border: 0;
   border-radius: var(--r-sm);
+  background: var(--err);
+  color: var(--bg-1);
   font-size: var(--text-sm);
   font-weight: var(--w-medium);
   cursor: pointer;
 }
 
-.primarySm {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.danger {
-  background: var(--err);
-  color: var(--bg-1);
-}
-
-.primarySm:disabled,
 .danger:disabled {
   opacity: 0.5;
   cursor: default;
