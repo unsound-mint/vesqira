@@ -117,7 +117,9 @@ test("arrange a board with the keyboard and the mouse, undo, reload, present, pr
   await expect(page.getByText("1 / 2")).toBeVisible();
   await expect(page.getByRole("dialog").getByText("Grid A").first()).toBeVisible();
   await page.keyboard.press("Escape");
-  const printHref = await page.getByRole("link", { name: /Print or save as PDF/ }).getAttribute("href");
+  await page.getByRole("button", { name: "More board actions" }).click(); // print is a command in the board's overflow menu
+  const printHref = await page.getByRole("menuitem", { name: /Print or save as PDF/ }).getAttribute("href");
+  await page.keyboard.press("Escape");
   const print = await page.context().newPage();
   await print.goto(`/${printHref}`);
   await expect(print.getByRole("heading", { level: 2 }).first()).toContainText("1. Grid A");

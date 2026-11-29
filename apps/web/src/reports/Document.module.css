@@ -312,7 +312,8 @@
   list-style: none;
 }
 
-.prov summary::-webkit-details-marker {
+.prov summary::-webkit-details-marker,
+.prov summary::before {
   display: none;
 }
 

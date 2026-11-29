@@ -428,7 +428,7 @@
   min-width: 0;
   height: var(--ctl-md);
   padding: 0 var(--sp-2);
-  border: var(--bw) solid var(--line-strong);
+  border: var(--bw) solid var(--field-line);
   border-radius: var(--r-md);
   background: var(--bg-1);
   color: var(--text);
@@ -611,7 +611,7 @@
 .replyBox {
   width: 100%;
   padding: var(--sp-2);
-  border: var(--bw) solid var(--line-strong);
+  border: var(--bw) solid var(--field-line);
   border-radius: var(--r-md);
   background: var(--bg-2);
   color: var(--text);
@@ -957,7 +957,7 @@
 .field select {
   height: var(--ctl-md);
   padding: 0 var(--sp-2);
-  border: var(--bw) solid var(--line-strong);
+  border: var(--bw) solid var(--field-line);
   border-radius: var(--r-md);
   background: var(--bg-1);
   color: var(--text);
@@ -1040,7 +1040,7 @@
 .summaryInput {
   width: 100%;
   padding: var(--sp-1) var(--sp-2);
-  border: var(--bw) solid var(--line-strong);
+  border: var(--bw) solid var(--field-line);
   border-radius: var(--r-md);
   background: var(--bg-1);
   color: var(--text);
@@ -1051,7 +1051,7 @@
 .dateInput {
   height: var(--ctl-sm);
   padding: 0 var(--sp-1);
-  border: var(--bw) solid var(--line-strong);
+  border: var(--bw) solid var(--field-line);
   border-radius: var(--r-sm);
   background: var(--bg-1);
   color: var(--text);

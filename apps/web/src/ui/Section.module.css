@@ -19,20 +19,20 @@
   color: var(--text);
   font: inherit;
   font-size: var(--text-sm);
-  font-weight: var(--w-strong);
+  font-weight: var(--w-medium);
   text-align: left;
   cursor: pointer;
 }
 
 .toggle:hover {
-  background: var(--bg-3);
+  background: var(--fill);
 }
 
 .chev,
 .chevOpen {
   display: inline-flex;
   color: var(--text-3);
-  transition: transform var(--dur-base) var(--ease);
+  transition: transform var(--dur-fast) var(--ease);
 }
 
 .chevOpen {

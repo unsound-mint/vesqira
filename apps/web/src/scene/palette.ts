@@ -11,8 +11,9 @@ export const OVERLAY_COLORS = {
   lime: "#9be36a",
 } as const;
 /**
- * Inks for figures and canvases, which have no CSS. A figure is dark whatever theme the app shows, so these are the dark theme's
- * --text, --text-2, --bg-1 and --line-strong (a test keeps them equal).
+ * Inks for figures and canvases, which have no CSS. A figure is dark whatever theme the app shows and must redraw the same after a
+ * UI palette change, so these are the canvas tokens --canvas-text, --canvas-text-2, --canvas-plate and --canvas-frame (a test keeps
+ * them equal), never the chrome's --text or --bg-*.
  */
 export const INK = "#e7ecf2";
 export const INK2 = "#a7b3c1";

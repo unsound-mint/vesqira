@@ -20,9 +20,12 @@
   font-size: var(--text-sm);
 }
 
+/* help is quiet (design-system.md, rule 3); the handles carry the same instructions as a tooltip */
 .hint {
   flex: 1 1 24em;
   color: var(--text-3);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
 }
 
 .sr {

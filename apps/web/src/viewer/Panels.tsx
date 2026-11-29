@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toShape } from "../api/regions";
 import { sameRegion } from "./region";
-import { Basis, Select, Switch } from "../ui";
+import { Basis, BasisNote, Select, Switch } from "../ui";
 import { COLORMAPS, lut } from "./colormaps";
 import type { ColormapId } from "./colormaps";
 import { RANGES, STRETCHES, limits, normalize } from "./render";
@@ -42,42 +42,42 @@ function ConversionControls({ v }: { v: Viewer }) {
   if (!spec && !offers.sky && !anyValue && !offers.value.reason) return null;
   return (
     <div className={s.convert}>
-      <p className={s.convertHead}>Also show as <span className={s.convertHint}>(adds a row for each choice; the native rows above stay as the file gives them)</span></p>
+      <p className={s.convertHead}><span className={s.convertTitle}>Also show as</span> (adds a row for each choice; the native rows above stay as the file gives them)</p>
       {spec ? (
         <>
-          <Select label="Spectral unit" value={conv.spectral} onChange={(e) => setConv({ ...conv, spectral: e.target.value })}>
+          <Select inline label="Spectral unit" value={conv.spectral} onChange={(e) => setConv({ ...conv, spectral: e.target.value })}>
             <option value="">Native ({spec.native_unit ?? "unresolved"})</option>
             {spec.targets.map((t) => (
               <option key={t.unit} value={t.unit} disabled={!t.enabled}>{t.unit}{t.enabled ? "" : " (unavailable)"}</option>
             ))}
           </Select>
           {needsConvention ? (
-            <Select label="Velocity convention (your choice; the file declares none)" value={conv.convention} onChange={(e) => setConv({ ...conv, convention: e.target.value })}>
+            <Select inline label="Velocity convention" description="Your choice; the file declares none." value={conv.convention} onChange={(e) => setConv({ ...conv, convention: e.target.value })}>
               {Object.entries(CONVENTION_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </Select>
           ) : null}
-          {specReasons.map((r) => <p key={r} className={s.note}>{r}.</p>)}
+          {specReasons.map((r) => <p key={r} className={s.help}>{r}.</p>)}
         </>
       ) : null}
       {offers.sky ? (
         <>
-          <Select label="Sky frame" value={conv.frame} onChange={(e) => setConv({ ...conv, frame: e.target.value })}>
+          <Select inline label="Sky frame" value={conv.frame} onChange={(e) => setConv({ ...conv, frame: e.target.value })}>
             <option value="">Native ({offers.sky.source ?? offers.sky.frame ?? "unresolved"})</option>
             {offers.sky.targets.map((t) => <option key={t.id} value={t.id} disabled={!t.enabled}>{t.label}{t.enabled ? "" : " (unavailable)"}</option>)}
           </Select>
-          {skyOff.map((r) => <p key={r} className={s.note}>{r}.</p>)}
+          {skyOff.map((r) => <p key={r} className={s.help}>{r}.</p>)}
         </>
       ) : null}
       {anyValue ? (
         <>
-          <Select label="Value unit" value={conv.to} onChange={(e) => setConv({ ...conv, to: e.target.value })}>
+          <Select inline label="Value unit" value={conv.to} onChange={(e) => setConv({ ...conv, to: e.target.value })}>
             <option value="">Native ({unitLabel(offers.value.unit, offers.value.unit_status)})</option>
             {offers.value.targets.map((t) => <option key={t.unit} value={t.unit} disabled={!t.enabled}>{t.unit}{t.enabled ? "" : " (unavailable)"}</option>)}
           </Select>
-          {valueReasons.map((r) => <p key={r} className={s.note}>{r}.</p>)}
+          {valueReasons.map((r) => <p key={r} className={s.help}>{r}.</p>)}
         </>
-      ) : !v.interp && offers.value.reason ? <p className={s.note}>Value unit: {offers.value.reason}.</p> : null}
-      {spec ? <p className={s.note}>{spec.reference_frame_note}</p> : null}
+      ) : !v.interp && offers.value.reason ? <p className={s.help}>Value unit: {offers.value.reason}.</p> : null}
+      {spec ? <BasisNote tone="quiet" text={spec.reference_frame_note} /> : null}
     </div>
   );
 }
@@ -221,7 +221,7 @@ export function CoordinateReadout({ v, other }: { v: Viewer; other?: { name: str
           {v.coordError ?? ""}
         </p>
       ) : null}
-      <Basis summary="Pixel numbers follow FITS (start at 1). Click the image to pin a pixel; Esc releases it." tone="note">
+      <Basis summary="Pixel numbers follow FITS (start at 1). Click the image to pin a pixel; Esc releases it." tone="quiet">
         {frameNote ? <p>{frameNote.long}</p> : null}
       </Basis>
     </div>

@@ -40,7 +40,7 @@ export function PresentView({ board, onClose }: { board: Board; onClose: () => v
   const f = it.kind === "job" ? null : it.figure;
   return (
     <Modal label={`Presenting ${board.title}`} onClose={onClose} fullscreen>
-      <div ref={root} className={s.stage} tabIndex={-1} onKeyDown={key}>
+      <div ref={root} className={`${s.stage} on-canvas`} tabIndex={-1} onKeyDown={key}>
         {it.kind === "job" ? (
           // a run that has not been pinned yet: say so, never draw a stand-in picture
           <>

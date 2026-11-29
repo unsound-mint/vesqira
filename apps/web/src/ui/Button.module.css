@@ -3,9 +3,9 @@
   align-items: center;
   justify-content: center;
   gap: var(--sp-2);
-  border: var(--bw) solid var(--line-strong);
+  border: var(--bw) solid transparent;
   border-radius: var(--r-md);
-  background: var(--bg-3);
+  background: var(--fill);
   color: var(--text);
   font: inherit;
   font-size: var(--text-sm);
@@ -15,12 +15,13 @@
   transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
 
+/* the default button is a quiet fill with no outline: one filled accent per group carries the emphasis (design-system.md, rule 1) */
 .btn:hover:not(:disabled) {
-  border-color: var(--text-3);
+  background: var(--fill-hover);
 }
 
 .btn:active:not(:disabled) {
-  background: var(--bg-2);
+  background: var(--fill);
 }
 
 .btn:disabled {
@@ -62,7 +63,7 @@
 }
 
 .ghost:hover:not(:disabled) {
-  background: var(--bg-3);
+  background: var(--fill);
   border-color: transparent;
   color: var(--text);
 }
@@ -90,8 +91,8 @@
 
 /* a disabled primary action stays readable: neutral fill, normal text colour */
 .primary:disabled {
-  border-color: var(--line-strong);
-  background: var(--bg-3);
+  border-color: transparent;
+  background: var(--fill);
   color: var(--text-2);
   opacity: 1;
 }
@@ -109,8 +110,8 @@
 }
 
 .danger:disabled {
-  border-color: var(--line-strong);
-  background: var(--bg-3);
+  border-color: transparent;
+  background: var(--fill);
   color: var(--text-2);
   opacity: 1;
 }

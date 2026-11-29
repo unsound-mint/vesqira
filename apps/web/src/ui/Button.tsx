@@ -62,3 +62,18 @@ export function IconButton({
     </button>
   );
 }
+
+/** Icon-only link (a download): looks like an IconButton, is an anchor. `label` is required: it is the accessible name and the tooltip. */
+export function IconLink({
+  icon,
+  label,
+  variant = "ghost",
+  size = "sm",
+  ...rest
+}: Common & { icon: LucideIcon; label: string } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "aria-label">) {
+  return (
+    <a aria-label={label} title={label} className={[s.btn, s.iconOnly, s[variant], s[size]].join(" ")} {...rest}>
+      <Icon icon={icon} />
+    </a>
+  );
+}

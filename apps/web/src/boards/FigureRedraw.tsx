@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { FileImage, Redo2 } from "lucide-react";
-import { Button } from "../ui";
+import { FileImage, RefreshCw } from "lucide-react";
+import { Button, IconButton } from "../ui";
 import { getRedrawCheck } from "../api/boards";
 import type { Figure, RedrawCheck } from "../api/boards";
 import { downloadName, redrawFigure, samePixels, savedPicture } from "../viewer/redraw";
@@ -32,13 +32,15 @@ const MESSAGES = {
  * like now and, if anything changed or cannot be proven unchanged, says so and waits for the owner. A redrawing replaces
  * nothing: it becomes a new, linked figure only on "Save as a new revision".
  */
-export function FigureRedraw({ figure, onSaved, addTo, only }: {
+export function FigureRedraw({ figure, onSaved, addTo, only, compact }: {
   figure: Figure;
   onSaved?: (f: Figure) => void;
   /** Puts a saved revision on the board the figure is on (the board card passes it). */
   addTo?: (figureId: number) => Promise<void>;
   /** "svg": only the export, for a figure that was just saved (drawing it again would show nothing new). */
   only?: "svg";
+  /** For a row of figure actions: the triggers are icon buttons with the same names, laid out in the caller's wrapping row, and what they open takes a whole line of it. */
+  compact?: boolean;
 }) {
   const schema = (figure.scene as { schema?: string } | undefined)?.schema;
   const drawable = schema === "scene/1" || schema === "channel-grid/1" || schema === "cross-run/1";
@@ -125,14 +127,20 @@ export function FigureRedraw({ figure, onSaved, addTo, only }: {
   }
 
   if (!drawable) {
-    return <p className={s.note}>This figure keeps no description of how it was drawn, so it is shown as the PNG that was saved. It cannot be drawn again or exported as SVG.</p>;
+    return <p className={compact ? `${s.note} ${s.full}` : s.note}>This figure keeps no description of how it was drawn, so it is shown as the PNG that was saved. It cannot be drawn again or exported as SVG.</p>;
   }
   const idle = busy === null;
   return (
-    <div className={s.wrap}>
-      <div className={s.row}>
-        {only === "svg" ? null : <Button icon={Redo2} disabled={!idle} onClick={() => void start("draw")}>{busy === "checking" || busy === "drawing" ? "Working…" : "Draw again"}</Button>}
-        {schema === "scene/1" ? <Button icon={FileImage} disabled={!idle} onClick={() => void start("svg")}>Export SVG</Button> : null}
+    <div className={compact ? s.inline : s.wrap}>
+      <div className={compact ? s.inline : s.row}>
+        {only === "svg" ? null : compact
+          ? <IconButton icon={RefreshCw} label="Draw again" disabled={!idle} aria-busy={busy === "checking" || busy === "drawing"} onClick={() => void start("draw")} />
+          : <Button icon={RefreshCw} disabled={!idle} onClick={() => void start("draw")}>{busy === "checking" || busy === "drawing" ? "Working…" : "Draw again"}</Button>}
+        {schema === "scene/1"
+          ? compact
+            ? <IconButton icon={FileImage} label="Export SVG" disabled={!idle} onClick={() => void start("svg")} />
+            : <Button icon={FileImage} disabled={!idle} onClick={() => void start("svg")}>Export SVG</Button>
+          : null}
       </div>
       {check ? (
         <div className={s.box} role="region" aria-label="What changed since this figure was drawn">

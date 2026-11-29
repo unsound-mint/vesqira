@@ -62,7 +62,7 @@
   flex: 1 1 12rem;
   min-width: 0;
   padding: var(--sp-1) var(--sp-2);
-  border: var(--bw) solid var(--line-strong);
+  border: var(--bw) solid var(--field-line);
   border-radius: var(--r-md);
   background: var(--bg-2);
   color: var(--text);

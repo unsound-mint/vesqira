@@ -11,17 +11,126 @@
   color: var(--text);
 }
 
-.bar {
+/* one calm row: the board's name as the title, undo and redo as icons, the one loud action, the rest in the overflow menu */
+.toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-4);
-  align-items: flex-end;
+  gap: var(--sp-2);
+  align-items: center;
+  min-height: var(--strip);
+}
+
+.grow {
+  flex: 1 1 0;
+}
+
+.sep {
+  align-self: center;
+  width: var(--bw);
+  height: var(--icon-sm);
+  margin: 0 var(--sp-1);
+  background: var(--line-strong);
+}
+
+/* the board picker reads as the screen's title: a transparent native select laid over a hidden copy of the chosen name, so the
+   control is exactly as wide as the name and the chevron sits right after it */
+.picker {
+  position: relative;
+  display: inline-grid;
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
+  font-weight: var(--w-medium);
+  letter-spacing: -0.01em;
+}
+
+.sizer {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  overflow: hidden;
+  padding: var(--sp-1) var(--sp-6) var(--sp-1) var(--sp-2);
+  white-space: pre;
+}
+
+.select {
+  grid-area: 1 / 1;
+  appearance: none;
+  min-width: 0;
+  width: 100%;
+  padding: 0 var(--sp-6) 0 var(--sp-2);
+  border: var(--bw) solid transparent;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  letter-spacing: inherit;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.select:hover {
+  background: var(--fill);
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.chevron {
+  position: absolute;
+  top: 0;
+  right: var(--sp-2);
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  color: var(--text-3);
+  pointer-events: none;
+}
+
+/* toolbar and the facts under it read as one header */
+.head {
+  display: grid;
+  gap: var(--sp-1);
+}
+
+/* the quiet line under the toolbar: facts only, nothing to act on */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sp-4);
+  margin: 0;
+  padding: 0 var(--sp-2);
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
 }
 
 .newBoard {
   display: flex;
   gap: var(--sp-2);
   align-items: flex-end;
+}
+
+.empty {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  align-items: center;
+}
+
+/* a figure's actions: icon buttons in one wrapping row; what "Draw again" opens (see FigureRedraw) goes to the end, on its own line */
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  align-items: center;
+}
+
+.end {
+  display: flex;
+  margin-left: auto;
 }
 
 .card {
@@ -70,7 +179,7 @@
 .title {
   margin: 0;
   font-size: var(--text-md);
-  font-weight: var(--w-strong);
+  font-weight: var(--w-medium);
 }
 
 .src,
@@ -105,7 +214,7 @@
 .area {
   min-width: 0;
   padding: var(--sp-2) var(--sp-3);
-  border: var(--bw) solid var(--line-strong);
+  border: var(--bw) solid var(--field-line);
   border-radius: var(--r-md);
   background: var(--bg-2);
   color: var(--text);
@@ -157,7 +266,7 @@
   min-width: 0;
   height: var(--ctl-sm);
   padding: 0 var(--sp-3);
-  border: var(--bw) solid var(--line-strong);
+  border: var(--bw) solid var(--field-line);
   border-radius: var(--r-md);
   background: var(--bg-2);
   color: var(--text);
@@ -202,4 +311,11 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/* on a phone the toolbar wraps after undo and redo; a divider would then end the first row */
+@media (width <= 560px) {
+  .toolbar > .sep {
+    display: none;
+  }
 }

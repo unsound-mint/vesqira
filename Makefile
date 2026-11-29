@@ -1,7 +1,7 @@
 # `make setup` creates .venv; recipes use it when present, so python3 below has numpy and astropy without activating anything
 export PATH := $(CURDIR)/.venv/bin:$(PATH)
 
-.PHONY: setup check docs web fixtures api e2e e2e-isolated demo bench bench-disk viewer-bench desktop srpm
+.PHONY: setup check docs web fixtures api e2e e2e-isolated shots demo bench bench-disk viewer-bench desktop srpm
 # Check tools, create .venv, install web, e2e and Playwright dependencies (tools/setup.sh); safe to repeat
 setup:
 	tools/setup.sh
@@ -38,6 +38,12 @@ e2e:
 # e2e on a free block of ports (e2e/ports.ts), so worktrees can run it at the same time; make e2e keeps the fixed ports CI and docs use
 e2e-isolated:
 	VESQIRA_E2E_PORT_BASE=$$(python3 tools/free-port-base.py) $(MAKE) e2e
+
+# Screenshots of the key screens (both themes, three sizes) into e2e/test-results/capture/$(LABEL), for design before/after: make shots LABEL=after
+shots:
+	@test -n "$(LABEL)" || { echo "usage: make shots LABEL=<before|after|...>"; exit 2; }
+	cd apps/web && npm run build
+	cd e2e && VESQIRA_CAPTURE=$(LABEL) VESQIRA_E2E_PORT_BASE=$$(python3 ../tools/free-port-base.py) npx playwright test tests/visual-capture.spec.ts --output test-results/artifacts
 
 # Run the app on generated fixtures and follow docs/demo.md
 demo:

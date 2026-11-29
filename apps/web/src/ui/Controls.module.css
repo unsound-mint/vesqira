@@ -20,6 +20,30 @@
   line-height: var(--lh-xs);
 }
 
+/* label beside the field: a fixed label column (96px, as in the inspector's facts) unless a parent sets --field-label-w */
+.fieldInline {
+  display: grid;
+  grid-template-columns: var(--field-label-w, calc(var(--sp-8) * 3)) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+  min-width: 0;
+}
+
+.labelInline {
+  color: var(--text-3);
+  font-size: var(--text-sm);
+  line-height: var(--lh-xs);
+  overflow-wrap: anywhere;
+}
+
+.hintInline {
+  grid-column: 2;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  overflow-wrap: anywhere;
+}
+
 /* checkbox: 16px box in a 28px row */
 .check {
   appearance: none;
@@ -27,7 +51,7 @@
   width: 16px;
   height: 16px;
   margin: 0;
-  border: var(--bw) solid var(--line-strong);
+  border: var(--bw) solid var(--field-line);
   border-radius: var(--r-sm);
   background: var(--bg-2);
   display: grid;
@@ -70,7 +94,7 @@
   height: 16px;
   margin: 0;
   border-radius: var(--r-pill);
-  background: var(--line-strong);
+  background: var(--field-line);
   cursor: pointer;
   transition: background var(--dur-base) var(--ease);
 }
@@ -110,7 +134,7 @@
   min-width: 0;
   height: var(--ctl-sm);
   padding: 0 var(--sp-3);
-  border: var(--bw) solid var(--line-strong);
+  border: var(--bw) solid var(--field-line);
   border-radius: var(--r-md);
   background: var(--bg-2);
   color: var(--text);

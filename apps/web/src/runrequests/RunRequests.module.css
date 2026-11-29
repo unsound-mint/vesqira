@@ -16,7 +16,7 @@
 .area textarea {
   min-height: 80px;
   padding: var(--sp-2);
-  border: var(--bw) solid var(--line-strong);
+  border: var(--bw) solid var(--field-line);
   border-radius: var(--r-md);
   background: var(--bg-2);
   color: var(--text);
