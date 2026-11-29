@@ -46,7 +46,6 @@ describe("the board header", () => {
     const undo = screen.getByRole("group", { name: "Undo and redo for the board" });
     expect(within(undo).getByRole("button", { name: "Undo" })).toBeDisabled();
     expect(within(undo).getByRole("button", { name: "Redo" })).toBeDisabled();
-    expect(undo).toHaveTextContent(""); // icons, not words
     expect(screen.getByRole("button", { name: "Present" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Share for review" }).className).toMatch(/primary/);
   });

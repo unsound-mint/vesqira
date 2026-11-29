@@ -55,7 +55,9 @@ import { getCompat, isCatalog, isImage } from "../api/catalog";
 import { HealpixSampleDone, HealpixSamplePanel } from "../catalog/HealpixSample";
 import type { ImageDataset } from "../api/catalog";
 import { useCatalog } from "../catalog/useCatalog";
-import { CompareBar, compatOf, linkState } from "../viewer/CompareBar";
+import { CompareBar, ComparePicker, compatOf, linkState } from "../viewer/CompareBar";
+import { railItem } from "./rail";
+import type { Mode } from "./rail";
 import { getRendererNote, subscribeRendererNote } from "../viewer/glRenderer";
 import { CompareInspector } from "../viewer/CompareInspector";
 import { EM } from "../catalog/format";
@@ -315,7 +317,7 @@ export function Shell({ account }: { account?: ReactNode } = {}) {
   useEffect(() => clearMirror(), [linked, group?.facets.cursor, group?.basis]);
   const [focusJob, setFocusJob] = useState<number | null>(null);
   const [familyPreset, setFamilyPreset] = useState<FamilyPreset | null>(null);
-  const [mode, setMode] = useState<"viewer" | "boards" | "jobs" | "reports" | "runs" | "run" | "rerun" | "open" | "look" | "needs" | "health" | "import" | "family">("viewer");
+  const [mode, setMode] = useState<Mode>("viewer");
   const [runId, setRunId] = useState<number | null>(null);
   const [runFrom, setRunFrom] = useState<"viewer" | "boards" | "jobs" | "reports" | "runs">("viewer");
   // The runs page keeps its query, columns, sort, plot and selection while a run is open, so Back returns to it as it was.
@@ -377,6 +379,7 @@ export function Shell({ account }: { account?: ReactNode } = {}) {
   // Every mode but the viewer is a page of its own (Jobs, Boards and Reports included): the map inspector and the channel
   // timeline describe a dataset in the viewer, so beside a page they would be empty sections taking its width.
   const onPage = mode !== "viewer" || noProjectYet;
+  const here = railItem(mode, { runFrom, noProjectYet, terminalOpen: terminal && terminalOpen });
   // On a narrow screen the explorer is an overlay on the canvas, so any page the person moves to (and the first paint, when a
   // layout saved on a wide screen says "open") has to uncover it: the explorer is open only when asked for.
   const narrowNow = () => typeof matchMedia === "function" && matchMedia("(width <= 800px)").matches;
@@ -461,15 +464,19 @@ export function Shell({ account }: { account?: ReactNode } = {}) {
         ) : null}
       </header>
 
+      {/* The rail says where you are: one button is pressed. The panel's own open/closed state is the status bar's "Toggle explorer". */}
       <nav className={s.rail} aria-label="Workbench">
-        <IconButton icon={FolderPlus} label="Open project…" size="lg" pressed={mode === "open"} onClick={() => setMode(mode === "open" ? "viewer" : "open")} />
-        <IconButton icon={FolderOpen} label="Explorer" size="lg" pressed={L.sideOpen} onClick={() => toggle("sideOpen")} />
-        <IconButton icon={LayoutGrid} label="Boards" size="lg" pressed={mode === "boards"} onClick={() => setMode(mode === "boards" ? "viewer" : "boards")} />
-        <IconButton icon={Table2} label="Results table" size="lg" pressed={mode === "runs"} onClick={() => setMode(mode === "runs" ? "viewer" : "runs")} />
-        <IconButton icon={Columns3} label="Compare a family of maps" size="lg" pressed={mode === "family"} onClick={() => setMode(mode === "family" ? "viewer" : "family")} />
-        <IconButton icon={Server} label="Jobs" size="lg" pressed={mode === "jobs"} onClick={() => setMode(mode === "jobs" ? "viewer" : "jobs")} />
-        <IconButton icon={FileText} label="Reports" size="lg" pressed={mode === "reports"} onClick={() => setMode(mode === "reports" ? "viewer" : "reports")} />
-        {terminal ? <IconButton icon={TerminalIcon} label="Terminal" size="lg" pressed={terminalOpen} onClick={() => setTerminalOpen(true)} /> : null}
+        <IconButton icon={FolderPlus} label="Open project…" size="lg" pressed={here === "open"} onClick={() => setMode(mode === "open" ? "viewer" : "open")} />
+        <IconButton icon={FolderOpen} label="Explorer" size="lg" pressed={here === "explorer"} onClick={() => {
+          if (here === "explorer") toggle("sideOpen");
+          else { setMode("viewer"); set("sideOpen", true); } // from a page: back to the viewer, with the explorer beside it
+        }} />
+        <IconButton icon={LayoutGrid} label="Boards" size="lg" pressed={here === "boards"} onClick={() => setMode(mode === "boards" ? "viewer" : "boards")} />
+        <IconButton icon={Table2} label="Results table" size="lg" pressed={here === "runs"} onClick={() => setMode(mode === "runs" ? "viewer" : "runs")} />
+        <IconButton icon={Columns3} label="Compare a family of maps" size="lg" pressed={here === "family"} onClick={() => setMode(mode === "family" ? "viewer" : "family")} />
+        <IconButton icon={Server} label="Jobs" size="lg" pressed={here === "jobs"} onClick={() => setMode(mode === "jobs" ? "viewer" : "jobs")} />
+        <IconButton icon={FileText} label="Reports" size="lg" pressed={here === "reports"} onClick={() => setMode(mode === "reports" ? "viewer" : "reports")} />
+        {terminal ? <IconButton icon={TerminalIcon} label="Terminal" size="lg" pressed={here === "terminal"} onClick={() => setTerminalOpen(true)} /> : null}
       </nav>
 
       <aside className={s.side} aria-label="Explorer" hidden={!sideShown}>
@@ -544,18 +551,27 @@ export function Shell({ account }: { account?: ReactNode } = {}) {
           <CatalogView dataset={cat.selectedCatalog} problem={cat.problems[String(cat.selectedCatalog.id)] ? CATALOG_PROBLEM : undefined} />
         ) : shownImage ? (
           <div className={s.stageWrap}>
-            {virtualDs ? null : (
-              <div className={s.stageTabs} role="tablist" aria-label="Stage view">
-                <button type="button" role="tab" aria-selected={stage === "map"} className={s.stageTab} onClick={() => setStage("map")}>Map</button>
-                <button type="button" role="tab" aria-selected={stage === "grid"} className={s.stageTab} onClick={() => setStage("grid")}>Channel maps</button>
-              </div>
-            )}
+            {/* one header row above the canvas: stage tabs, the compare picker and undo/redo (the picker and undo belong to the map, not to the channel grid) */}
+            <div className={s.canvasHead}>
+              {virtualDs ? null : (
+                <div className={s.stageTabs} role="tablist" aria-label="Stage view">
+                  <button type="button" role="tab" aria-selected={stage === "map"} className={s.stageTab} onClick={() => setStage("map")}>Map</button>
+                  <button type="button" role="tab" aria-selected={stage === "grid"} className={s.stageTab} onClick={() => setStage("grid")}>Channel maps</button>
+                </div>
+              )}
+              <span className={s.grow} />
+              {stage === "grid" && !virtualDs ? null : (
+                <>
+                  {virtualDs ? null : <ComparePicker hosts={cat.hosts} datasets={cat.datasets} selectedId={shownImage.id} compareId={compareDs?.id ?? null} onChange={setCompareId} />}
+                  <UndoBar surface="map" iconOnly undoName={viewer.undoName} redoName={viewer.redoName} onUndo={viewer.undo} onRedo={viewer.redo} />
+                </>
+              )}
+            </div>
             {stage === "grid" && !virtualDs ? (
               <ChannelGrid key={shownImage.id} v={viewerA} dataset={shownImage} />
             ) : (
           <div className={s.compare}>
-            <div className={s.undoRow}><UndoBar surface="map" undoName={viewer.undoName} redoName={viewer.redoName} onUndo={viewer.undo} onRedo={viewer.redo} /></div>
-            {virtualDs ? null : <CompareBar hosts={cat.hosts} datasets={cat.datasets} selectedId={shownImage.id} compareId={compareDs?.id ?? null} onChange={setCompareId} state={compatState} shared={shared} canShare={canShare} shareReason={shareReason} onShared={toggleShared} link={linkControls} />}
+            {virtualDs ? null : <CompareBar compareId={compareDs?.id ?? null} state={compatState} shared={shared} canShare={canShare} shareReason={shareReason} onShared={toggleShared} link={linkControls} />}
             <div className={compareDs ? s.panes2 : s.panes1}>
               <section className={s.pane} aria-label={`Map: ${shownImage.name}`}>
                 {compareDs ? <PaneHeader name={shownImage.name} axial={viewerA.interp !== null} active={!useB} onActivate={() => setActive("a")} note={outsideIn === "a" ? OUTSIDE_NOTE : null} /> : null}
@@ -763,8 +779,13 @@ export function Shell({ account }: { account?: ReactNode } = {}) {
         <IconButton icon={PanelRight} label="Toggle inspector" pressed={L.inspOpen} onClick={() => toggle("inspOpen")} />
         <ErrorReferenceHost />
         <span className={s.grow} />
-        {rendererNote ? <Pill>{rendererNote}</Pill> : null}
-        <Pill tone={actDs ? flag.tone : "neutral"}>{actDs ? (viewer.view ? flag.text : "Reading layout") : cat.selectedCatalog ? cat.selectedCatalog.name : "No dataset"}</Pill>
+        {/* what the right side says is about the viewer's dataset: a page (boards, reports, runs...) has none of it */}
+        {onPage ? null : (
+          <>
+            {rendererNote ? <Pill>{rendererNote}</Pill> : null}
+            <Pill tone={actDs ? flag.tone : "neutral"}>{actDs ? (viewer.view ? flag.text : "Reading layout") : cat.selectedCatalog ? cat.selectedCatalog.name : "No dataset"}</Pill>
+          </>
+        )}
       </footer>
       {supportOpen ? <Suspense fallback={null}><SupportDialog onClose={() => setSupportOpen(false)} /></Suspense> : null}
       {terminal && terminalOpen ? (

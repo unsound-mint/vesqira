@@ -22,10 +22,10 @@ export function leadClause(text: string, max = 96): string {
  * conventions, caveats) is always one click away and never crowds the line the eye needs. Keyboard and screen readers get
  * the native <details>. Without `children` it is just the line.
  */
-export function Basis({ summary, label = "Basis", tone = "note", role, children }: { summary: ReactNode; label?: string; tone?: "note" | "warn"; role?: "alert" | "status" | "note"; children?: ReactNode }) {
+export function Basis({ summary, label = "Basis", tone = "note", role, children }: { summary: ReactNode; label?: string; tone?: "note" | "quiet" | "warn"; role?: "alert" | "status" | "note"; children?: ReactNode }) {
   return (
     <div className={s.basis}>
-      <p className={tone === "warn" ? s.warn : s.summary} role={role}>{summary}</p>
+      <p className={tone === "warn" ? s.warn : tone === "quiet" ? s.quiet : s.summary} role={role}>{summary}</p>
       {children ? (
         <details className={s.details}>
           <summary className={s.toggle}>{label}</summary>
@@ -40,8 +40,8 @@ export function Basis({ summary, label = "Basis", tone = "note", role, children 
  * A sentence shown as one line with the rest behind "Basis": the first clause (see leadClause) up front, the whole sentence in
  * the disclosure. A sentence that is short enough is just the line.
  */
-export function BasisNote({ text, label }: { text: string; label?: string }) {
+export function BasisNote({ text, label, tone }: { text: string; label?: string; tone?: "note" | "quiet" }) {
   const lead = leadClause(text);
-  if (lead === text.replace(/\.$/, "")) return <Basis summary={text} />;
-  return <Basis summary={`${lead}${lead.endsWith("…") ? "" : "."}`} {...(label ? { label } : {})}>{text}</Basis>;
+  if (lead === text.replace(/\.$/, "")) return <Basis summary={text} {...(tone ? { tone } : {})} />;
+  return <Basis summary={`${lead}${lead.endsWith("…") ? "" : "."}`} {...(label ? { label } : {})} {...(tone ? { tone } : {})}>{text}</Basis>;
 }

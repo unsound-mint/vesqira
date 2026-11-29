@@ -30,12 +30,29 @@ export type LinkControls = {
   channelLine: string | null;
 };
 
-export function CompareBar({ hosts = [], datasets, selectedId, compareId, onChange, state, shared = false, canShare = false, shareReason = null, onShared, link }: {
+/** "Compare with": the one-line picker that sits in the canvas header beside the stage tabs and the undo buttons. */
+export function ComparePicker({ hosts = [], datasets, selectedId, compareId, onChange }: {
   hosts?: { id: number; name: string }[];
   datasets: Dataset[];
   selectedId: number;
   compareId: number | null;
   onChange: (id: number | null) => void;
+}) {
+  const others = datasets.filter((d) => d.id !== selectedId);
+  const labels = datasetLabels(others, (id) => hosts.find((h) => h.id === id)?.name ?? "host", { hostAlways: true });
+  return (
+    <div className={s.picker}>
+      <Select inline label="Compare with" value={compareId ?? ""} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}>
+        <option value="">Nothing</option>
+        {others.map((d) => <option key={d.id} value={d.id}>{labels.get(d.id)}</option>)}
+      </Select>
+    </div>
+  );
+}
+
+/** What belongs to a comparison once one is chosen: shared scale, link state, link group. Nothing is drawn without one. */
+export function CompareBar({ compareId, state, shared = false, canShare = false, shareReason = null, onShared, link }: {
+  compareId: number | null;
   state: CompatState;
   shared?: boolean;
   canShare?: boolean;
@@ -43,8 +60,7 @@ export function CompareBar({ hosts = [], datasets, selectedId, compareId, onChan
   onShared?: (on: boolean) => void;
   link?: LinkControls;
 }) {
-  const others = datasets.filter((d) => d.id !== selectedId);
-  const labels = datasetLabels(others, (id) => hosts.find((h) => h.id === id)?.name ?? "host", { hostAlways: true });
+  if (compareId === null) return null;
   const compat = compatOf(state);
   const error = state.status === "error" ? state.message : null;
   const st = linkState(state);
@@ -57,33 +73,27 @@ export function CompareBar({ hosts = [], datasets, selectedId, compareId, onChan
       : [{ text: st.text, tone: st.tone }];
   return (
     <div className={s.bar}>
-      <Select label="Compare with" value={compareId ?? ""} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}>
-        <option value="">Nothing</option>
-        {others.map((d) => <option key={d.id} value={d.id}>{labels.get(d.id)}</option>)}
-      </Select>
-      {compareId !== null && onShared ? (
+      {onShared ? (
         <div className={s.state}>
           <Checkbox label="Same colour scale for both maps" checked={shared} disabled={!canShare && !shared} onChange={(e) => onShared(e.target.checked)} />
           {shareReason ? <span className={s.why}>{shareReason}</span> : null}
         </div>
       ) : null}
-      {compareId !== null ? (
-        <div className={s.state}>
-          {error ? <span role="alert" className={s.err}>{error}</span> : pills.map((p) => <Pill key={p.text} tone={p.tone}>{p.text}</Pill>)}
-          {link && !error && !link.group && compat && !compat.compatible && !link.prefs.wcs ? (
-            <Button onClick={() => link.onPrefs({ wcs: true, members: { a: true, b: true } })}>Link by WCS</Button>
-          ) : null}
-          {link && !error && !link.group && !both && (link.prefs.wcs || compat?.compatible) ? (
-            <Button onClick={() => link.onPrefs({ members: { a: true, b: true } })}>Link again</Button>
-          ) : null}
-          {compat && !compat.compatible && !link?.group ? (
-            <details className={s.why}>
-              <summary>Why ({compat.reasons.length})</summary>
-              <ul>{compat.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
-            </details>
-          ) : null}
-        </div>
-      ) : null}
+      <div className={s.state}>
+        {error ? <span role="alert" className={s.err}>{error}</span> : pills.map((p) => <Pill key={p.text} tone={p.tone}>{p.text}</Pill>)}
+        {link && !error && !link.group && compat && !compat.compatible && !link.prefs.wcs ? (
+          <Button onClick={() => link.onPrefs({ wcs: true, members: { a: true, b: true } })}>Link by WCS</Button>
+        ) : null}
+        {link && !error && !link.group && !both && (link.prefs.wcs || compat?.compatible) ? (
+          <Button onClick={() => link.onPrefs({ members: { a: true, b: true } })}>Link again</Button>
+        ) : null}
+        {compat && !compat.compatible && !link?.group ? (
+          <details className={s.why}>
+            <summary>Why ({compat.reasons.length})</summary>
+            <ul>{compat.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+          </details>
+        ) : null}
+      </div>
       {link?.group ? (
         <div className={s.state} role="group" aria-label="Link group">
           <Input label="Group name" value={link.prefs.name} maxLength={60} onChange={(e) => link.onPrefs({ name: e.target.value })} />

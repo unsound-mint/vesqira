@@ -15,6 +15,15 @@
   color: var(--text);
 }
 
+/* help text in a tool panel: quiet, 12/16, with the rest behind the disclosure (design-system.md, rule 3) */
+.quiet {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  overflow-wrap: anywhere;
+}
+
 .warn {
   color: var(--warn);
   font-weight: var(--w-strong);

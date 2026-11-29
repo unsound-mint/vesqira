@@ -248,7 +248,7 @@ export function BoardsView({ onCompare, newer }: { onCompare?: (datasetIdA: numb
           <span className={s.chevron}><Icon icon={ChevronDown} /></span>
         </div>
         <span className={s.grow} />
-        {board ? <UndoBar surface="board" compact undoName={undo.undoName} redoName={undo.redoName} busy={undo.busy} onUndo={doUndo} onRedo={doRedo} /> : null}
+        {board ? <UndoBar surface="board" iconOnly undoName={undo.undoName} redoName={undo.redoName} busy={undo.busy} onUndo={doUndo} onRedo={doRedo} /> : null}
         {board && hasItems ? (
           <>
             <span className={s.sep} aria-hidden="true" />

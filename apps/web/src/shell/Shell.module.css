@@ -159,8 +159,8 @@
 }
 
 .compare {
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -168,28 +168,32 @@
 
 .stageWrap {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   width: 100%;
   height: 100%;
   min-height: 0;
 }
 
-.undoRow {
-  padding: var(--sp-1) var(--sp-3);
+/* the one header row above the canvas: tabs on the left, compare picker and undo/redo on the right, never taller than one large control */
+.canvasHead {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: var(--ctl-lg);
+  padding: 0 var(--sp-3);
   border-bottom: var(--bw) solid var(--line);
   background: var(--bg-1);
+  min-width: 0;
 }
 
 .stageTabs {
   display: flex;
+  align-self: stretch;
   gap: var(--sp-1);
-  padding: var(--sp-1) var(--sp-3) 0;
-  border-bottom: var(--bw) solid var(--line);
-  background: var(--bg-1);
 }
 
 .stageTab {
-  height: var(--ctl-sm);
   padding: 0 var(--sp-3);
   border: 0;
   border-bottom: 2px solid transparent;
@@ -197,6 +201,7 @@
   color: var(--text-2);
   font: inherit;
   font-size: var(--text-sm);
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -213,6 +218,7 @@
 .panes1,
 .panes2 {
   display: grid;
+  flex: 1;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   min-height: 0;
@@ -332,6 +338,16 @@
   .title > .crumb,
   .wide {
     display: none;
+  }
+
+  /* tabs, picker and the two undo icons share 318px: tighter tabs leave the picker room for "Nothing" */
+  .canvasHead {
+    gap: var(--sp-1);
+    padding: 0 var(--sp-2);
+  }
+
+  .stageTab {
+    padding: 0 var(--sp-2);
   }
 }
 
