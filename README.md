@@ -2,7 +2,7 @@
 
 **An open-source, extensible workspace for scientific research.** *Your research, connected.* (tagline provisional)
 
-**Status: pre-release.** The v0.1 workflow is implemented end to end and covered by an automated browser walk-through on synthetic fixtures (`docs/demo.md`, `make e2e`): register cubes, browse planes with astropy-computed coordinates, regions and spectra, axial orientation maps, side-by-side comparison, figures, boards, and a scoped review link. Nothing has been validated against a published scientific benchmark and nothing is released. The name is not yet cleared (`docs/product/brand.md`). Architecture decisions are in `docs/adr/`.
+**Status: pre-release.** The v0.1 workflow is implemented end to end and covered by an automated browser walk-through on synthetic fixtures (`docs/demo.md`, `make e2e`): register cubes, browse planes with astropy-computed coordinates, regions and spectra, axial orientation maps, side-by-side comparison, figures, boards, and a scoped review link. Later stages add remote hosts, Slurm runs, parameter sweeps, reports and a desktop window; `docs/roadmap.md` lists what is built and what is not. Nothing has been validated against a published scientific benchmark and nothing is released. The name is not yet cleared (`docs/product/brand.md`). Architecture decisions are in `docs/adr/`.
 
 ## v0.1: astronomy
 

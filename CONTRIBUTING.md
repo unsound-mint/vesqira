@@ -1,6 +1,6 @@
 # Contributing to Vesqira
 
-Vesqira is in **early development**: the v0.1 astronomy workflow exists end to end on synthetic fixtures (see `README.md`), and nothing is validated against a published benchmark yet. The most useful contributions today are scientific review, design critique, and documentation fixes.
+Vesqira is in **early development**: the astronomy workflow (v0.1, plus hosts, Slurm runs and reports from later stages; `docs/roadmap.md` has the status of each) exists end to end on synthetic fixtures (see `README.md`), and nothing is validated against a published benchmark yet. The most useful contributions today are scientific review, design critique, and documentation fixes.
 
 ## Before you start
 
@@ -34,7 +34,8 @@ A dev container (`.devcontainer/devcontainer.json`) runs the same setup. **It is
 | Path | What it is |
 |---|---|
 | `apps/web` | React and TypeScript app: viewer, catalog, boards, review surface. `npm run dev` serves the components page |
-| `services/api` | Go control plane: catalog, projects, hosts and jobs, provenance, review server, audit. SQLite |
+| `apps/desktop` | Tauri window around the same app; build and drive it with `tools/dev-desktop.sh` (`docs/desktop-dev.md`) |
+| `services/api` | Go control plane: catalog, projects, hosts and jobs, runs, boards and reports, provenance, review server, audit. SQLite |
 | `services/scientific-worker` | Python worker (astropy) that reads FITS headers, planes, spectra and orientation statistics |
 | `fixtures` | Generated synthetic FITS data and the tests that pin its scientific meaning (`generate.py`) |
 | `e2e` | Playwright browser walk-through of `docs/demo.md` (fixed ports 8787, 8788, 8790, 5198, 5199; `make e2e-isolated` picks a free port block through `VESQIRA_E2E_PORT_BASE`, so parallel worktrees do not collide) |
@@ -56,6 +57,15 @@ cd e2e && npx playwright test -g "register, read"                               
 Run the viewer benchmark with `make viewer-bench` (headless Chromium on a 2048 x 2048 x 24 cube, checked against `tools/viewer_perf_budgets.json`). It needs ports 8787 and 5173 free, so stop `make demo` first. What it measures and its limits: `docs/performance.md`. The worker benchmark is `make bench`.
 
 CI runs `make docs` always, and the web, fixtures and API jobs when those parts change; `.github/workflows/e2e.yml` runs the browser walk-through on pull requests. All visual values come from `design/tokens.css`; stylelint rejects anything else. Run the API against your own data folder: `cd services/api && go run . --root /path/to/data` (loopback only; files outside `--root` are never read).
+
+## Several agents or worktrees at once
+
+- Run the browser walk-through with `make e2e-isolated` so parallel worktrees do not collide on ports.
+- To update a branch that is already pushed, merge `main` into it and push normally; squash-merge hides the merge commit. Rebase only a branch nobody has seen.
+- Parallel branches pick the same schema version and ADR number. Renumber at merge, and keep every schema snapshot (`testdata/schema_vN.sql`).
+- Parallel branches also conflict on `packages/contracts/bodies.json`, `openapi.yaml`, the generated web types and the contracts README. During a merge or rebase, `python3 tools/merge-contracts.py` resolves them; it refuses while any other file is still conflicted. Before `git add`, check that no conflict markers remain with `git grep -n -E '^(<{7}|>{7})'`.
+- Read CI before merging; do not chain `gh pr checks` and `gh pr merge` in one command.
+- `/tmp` is a small tmpfs. Point `TMPDIR` at a folder under `~/.cache` for long runs, and when command output goes missing, redirect it to a file there.
 
 ## Decisions: write an ADR
 
