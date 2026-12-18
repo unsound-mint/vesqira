@@ -102,7 +102,7 @@ For every assigned task:
 6. **Run available project checks**: format/lint/type-check/unit/integration tests. Use the commands actually defined in the repo; don't invent success or suppress errors.
 7. **Report outcome precisely**: changes made, tests executed and observed results, tests not run with reasons, scientific assumptions, remaining risks and any migrations or compatibility changes.
 
-**For multi-agent work:** Assign non-overlapping file ownership where possible. Agree on shared contract changes first; avoid parallel agents making incompatible edits to the same API/schema or UI components. A separate reviewing agent should inspect correctness, security and scientific semantics before merge when practical.
+**For multi-agent work:** the merge rules are in `CONTRIBUTING.md` ("Several agents or worktrees at once"): `make e2e-isolated`, `tools/merge-contracts.py`, renumbering schema and ADR numbers at merge, reading CI before merging. Assign non-overlapping file ownership where possible. Agree on shared contract changes first; avoid parallel agents making incompatible edits to the same API/schema or UI components. A separate reviewing agent should inspect correctness, security and scientific semantics before merge when practical.
 
 ## Tests and definition of done
 
