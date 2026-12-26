@@ -12,7 +12,7 @@
     "typecheck": "tsc -b",
     "lint": "../../tools/npm-in.sh ../../tools/lint lint",
     "lint:css": "stylelint \"src/**/*.css\"",
-    "test": "vitest run"
+    "test": "node --test ../../tools/ui.test.mjs && vitest run"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.0",
