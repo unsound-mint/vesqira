@@ -38,6 +38,16 @@ The intended baseline is a modular Go control plane, React/TypeScript web applic
 
 **Plugins:** In v0.1, use internal first-party adapters and narrow capability interfaces. Do not build a plugin marketplace, untrusted in-process plugin runtime, or broad public plugin API until the needed compatibility and trust model is specified.
 
+## UI workflow
+
+For any web or desktop UI task, start with the existing workbench system (ADR 0005 as amended by ADR 0075), not a new visual direction. The design approval gate above still applies.
+
+- Discover the actual component API from the repository: from the root, use `rg --files apps/web/src/ui | sort` and, for example, `rg -n 'FilterBox' apps/web/src` to find the definition, real consumers and tests. Read `apps/web/src/ui/index.ts`, the relevant implementation and `design/tokens.css`. The index intentionally leaves some heavier components out; search files as well. The living visual reference is `/#/components` (`apps/web/src/examples/Examples.tsx`, synthetic data), not a separately maintained API list.
+- Reuse working compositions: catalog filtering from `apps/web/src/catalog/Explorer.tsx` and `apps/web/src/catalog/RunsList.tsx`; inspector/tool sections from `Section` and the native controls; an accessible modal from `apps/web/src/catalog/DeleteDialog.tsx`. Reuse the layout and UI contract, not another screen's scientific meaning, access rules or data. Keep specialized canvases, plots, coordinate readouts, overlays and science controls in their domain.
+- Reach for an existing component, its variant and token first. When the real task needs a new shared state/behaviour, extend its typed semantic API rather than styling another copy. Extract a new primitive or layout only for demonstrated reuse (or to fill a missing part of an existing shared contract); leave ordinary CSS Module composition local. No speculative abstractions, parallel design system or new styling runtime. Consolidate obvious equivalent duplication in touched code when safe.
+- For new/changed shared visual patterns, add a small synthetic example to the existing gallery when it can use the same import budget, or point to a representative real usage for deliberately lazy widgets. Document non-obvious props and add behavioural tests for new interactions. Do not export `Modal` or `ActionMenu` through the eagerly loaded UI barrel; keep their existing lazy boundaries.
+- Verify relevant normal, loading/unknown, incomplete, failed and read-only states with fixtures. Keep text, meaning and units visible rather than relying on colour, and distinguish computational completion from scientific validity. Check keyboard/focus, light and dark, and the existing density/viewport rules. For visual composition changes compare `make shots LABEL=before` and `make shots LABEL=after`; follow the existing browser/desktop and `make check` procedures. Profile any effect on startup, browser memory or viewer responsiveness when changing dependencies/shared rendering.
+
 ## Scientific correctness: non-negotiable invariants
 
 1. **Never invent calibration, units or coordinate frames.** Unavailable pixel/voxel spacing is `unknown`, never `1`, `0`, `None` silently converted to a physical value, or inferred from image dimensions. Display image pixels if physically calibrated units are unavailable, with a clear warning.
