@@ -25,6 +25,19 @@ type header struct {
 	Extra  map[string]float64 `json:"wcs_extra"` // PC/CD/CROTA/LONPOLE/LATPOLE/EQUINOX as declared
 }
 
+// galactic reports whether a header's celestial axes are Galactic longitude and latitude. That frame is stated by CTYPE itself:
+// the FITS standard defines RADESYS for equatorial and ecliptic coordinates only, so a Galactic map has no reason to carry it.
+func (h header) galactic() bool {
+	var lon, lat bool
+	for _, x := range h.Axes {
+		if x.CType != nil {
+			lon = lon || strings.HasPrefix(*x.CType, "GLON-")
+			lat = lat || strings.HasPrefix(*x.CType, "GLAT-")
+		}
+	}
+	return lon && lat
+}
+
 func same(a, b float64) bool {
 	return math.Abs(a-b) <= 1e-9*math.Max(1, math.Max(math.Abs(a), math.Abs(b)))
 }
@@ -80,6 +93,9 @@ func Grids(a, b json.RawMessage) ([]string, error) {
 		if !seen[k] {
 			why = append(why, fmt.Sprintf("%s differs or is missing on one side (rotation, projection pole or equinox)", k))
 		}
+	}
+	if ha.galactic() && hb.galactic() {
+		return why, nil // both state their frame in CTYPE, compared above
 	}
 	if ha.RadeSy == nil || hb.RadeSy == nil || *ha.RadeSy != *hb.RadeSy {
 		why = append(why, "celestial frame (RADESYS) differs or is unresolved")

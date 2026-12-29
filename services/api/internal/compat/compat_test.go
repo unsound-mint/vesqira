@@ -58,6 +58,40 @@ func TestUnresolvedOnBothSidesIsNotAMatch(t *testing.T) {
 	}
 }
 
+// A Galactic map states its frame in CTYPE (GLON/GLAT) and normally has no RADESYS, which FITS defines for equatorial and
+// ecliptic coordinates only. Every other difference between two Galactic grids is still a reason.
+func TestGalacticGridsNeedNoRadesys(t *testing.T) {
+	gal := func(mut func(axes []any)) json.RawMessage {
+		return hdr(func(m map[string]any) {
+			delete(m, "radesys")
+			axes := m["axes"].([]any)
+			axes[0].(map[string]any)["ctype"], axes[1].(map[string]any)["ctype"] = "GLON-TAN", "GLAT-TAN"
+			if mut != nil {
+				mut(axes)
+			}
+		})
+	}
+	set := func(axis int, key string, v any) func([]any) {
+		return func(axes []any) { axes[axis].(map[string]any)[key] = v }
+	}
+	if w, err := Grids(gal(nil), gal(nil)); err != nil || len(w) != 0 {
+		t.Fatalf("identical Galactic grids: %v %v", w, err)
+	}
+	noFrame := hdr(func(m map[string]any) { delete(m, "radesys") })
+	for name, pair := range map[string][2]json.RawMessage{
+		"another centre":                {gal(nil), gal(set(0, "crval", 151.0))},
+		"another projection":            {gal(nil), gal(set(0, "ctype", "GLON-CAR"))},
+		"equatorial against Galactic":   {hdr(nil), gal(nil)},
+		"one axis only is Galactic":     {gal(set(1, "ctype", "DEC--TAN")), gal(set(1, "ctype", "DEC--TAN"))},
+		"equatorial with no RADESYS":    {noFrame, noFrame},
+		"Galactic with an unknown step": {gal(set(0, "cdelt", nil)), gal(set(0, "cdelt", nil))},
+	} {
+		if w, err := Grids(pair[0], pair[1]); err != nil || len(w) == 0 {
+			t.Errorf("%s: not reported (%v)", name, err)
+		}
+	}
+}
+
 func cubeHdr(ctype string, specsys any) json.RawMessage {
 	return hdr(func(m map[string]any) {
 		m["axes"] = append(m["axes"].([]any), map[string]any{"length": 4, "ctype": ctype, "cunit": "m/s", "crval": 0, "crpix": 1, "cdelt": 1000})
