@@ -57,6 +57,13 @@
   gap: var(--sp-3);
 }
 
+/* the comparison of the two runs is text and two tables on the page, not a box (rule 2) */
+.differs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+
 .outcome {
   display: grid;
   gap: var(--sp-3);

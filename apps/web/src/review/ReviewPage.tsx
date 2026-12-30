@@ -14,6 +14,7 @@ import { placed } from "../boards/layout";
 import type { Rect } from "../boards/layout";
 import { AnchorImage } from "./AnchorImage";
 import { CarriedThreads, ChangedSince, FigureRound } from "./Rounds";
+import { WhatDiffers } from "./WhatDiffers";
 import { markSeen, readName, readSeen, saveName } from "../boards/seen";
 import s from "./ReviewPage.module.css";
 
@@ -129,6 +130,7 @@ export function ReviewPage({ token }: { token: string }) {
       {rv.superseded ? <Callout icon={Replace} role="status" tone="warn" lead="The author has replaced this version.">{rv.superseded.reason} Ask for the new link; this one stays readable.</Callout> : null}
       {round && delta ? <ChangedSince round={round.number} since={delta} previous={rv.previous} /> : null}
       {snap.question ? <Callout icon={MessageCircleQuestion} lead="What the author asks you to look at:">{snap.question}</Callout> : null}
+      <WhatDiffers items={snap.items} />
       {msg ? <p role="alert" className={s.err}><Shown p={msg} /></p> : null}
       {/* the author's saved layout, read-only: the same columns and reading order; rows size to their content here */}
       <div className={s.board} data-arranged={snap.items.some((x) => x.layout) || undefined}>

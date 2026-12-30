@@ -1,0 +1,36 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+  table-layout: fixed;
+}
+
+.table caption {
+  padding-bottom: var(--sp-1);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: var(--sp-1) var(--sp-1) var(--sp-1) 0;
+  border-bottom: var(--bw) solid var(--line);
+  overflow-wrap: anywhere;
+  text-align: left;
+  font-weight: var(--w-regular);
+  vertical-align: top;
+}
+
+.table thead th {
+  color: var(--text-2);
+  font-family: var(--font-data);
+}
+
+.table tbody th {
+  color: var(--text-2);
+}
+
+.flag {
+  color: var(--err);
+}
