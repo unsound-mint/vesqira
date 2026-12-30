@@ -49,6 +49,15 @@ type multi []string
 func (m *multi) String() string     { return strings.Join(*m, ",") }
 func (m *multi) Set(v string) error { *m = append(*m, v); return nil }
 
+// dataFolder is the absolute path of the data directory: --data-dir, or else the folder of the database. It must be absolute: the
+// workers open only absolute paths, and the check that keeps a workspace out of the server's own folders compares absolute paths.
+func dataFolder(dataDir, db string) (string, error) {
+	if dataDir == "" {
+		dataDir = filepath.Dir(strings.TrimPrefix(db, "file:"))
+	}
+	return filepath.Abs(dataDir)
+}
+
 func main() {
 	if archiveCommand(os.Args[1:]) || publishServerCommand(os.Args[1:]) || agentCommand(os.Args[1:]) || supportCommand(os.Args[1:]) || adminCommand(os.Args[1:]) || multiuserCommand(os.Args[1:]) {
 		return
@@ -135,15 +144,15 @@ func main() {
 		log.Printf("no --root given: only the data directory and project folders you open are readable")
 	}
 	// derived results (moment maps, cutouts, aligned cubes) are written under the data directory, which is a source root
-	ddir := *dataDir
-	if ddir == "" {
-		ddir = filepath.Dir(strings.TrimPrefix(*db, "file:"))
+	dir, err := dataFolder(*dataDir, *db)
+	if err != nil {
+		log.Fatal(err)
 	}
-	derivedDir := filepath.Join(ddir, "derived")
+	derivedDir := filepath.Join(dir, "derived")
 	if err := os.MkdirAll(derivedDir, 0o700); err != nil {
 		log.Fatal(err)
 	}
-	managedDir := filepath.Join(ddir, "managed")
+	managedDir := filepath.Join(dir, "managed")
 	if err := os.MkdirAll(managedDir, 0o700); err != nil {
 		log.Fatal(err)
 	}
@@ -165,10 +174,6 @@ func main() {
 		}
 	}
 
-	dir := *dataDir
-	if dir == "" {
-		dir = filepath.Dir(strings.TrimPrefix(*db, "file:"))
-	}
 	bs, err := boards.Open(store.DB(), dir)
 	if err != nil {
 		log.Fatal(err)
